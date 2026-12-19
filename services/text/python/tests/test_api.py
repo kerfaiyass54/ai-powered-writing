@@ -47,12 +47,13 @@ async def test_text_http_lifecycle() -> None:
         created = await client.post("/api/v1/texts", json={
             "title": "A first draft",
             "description": "Notes",
-            "content": "The original text",
+            "content": "  The original text  ",
             "creatorId": "creator-7",
         })
         assert created.status_code == 201
         payload = created.json()
         assert set(payload) == {"id", "title", "description", "content", "creatorId", "date"}
+        assert payload["content"] == "  The original text  "
 
         text_id = payload["id"]
         updated = await client.patch(f"/api/v1/texts/{text_id}", json={"description": None})
