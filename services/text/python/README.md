@@ -28,7 +28,7 @@ OpenAPI docs: `http://localhost:8003/docs`.
 | POST | `/api/v1/texts/import/csv/preview` | Analyze CSV for text creation |
 | GET/POST | `/api/v1/sentiments` | Paginated sentiment list / create |
 | GET/PUT/DELETE | `/api/v1/sentiments/{id}` | Read / update / delete sentiment |
-| POST | `/api/v1/sentiments/suggest` | Agentic RAG sentiment proposals from a document |
+| POST | `/api/v1/sentiments/suggest` | Agentic RAG sentiment proposals from a document |\n| GET/POST | `/api/v1/drafts` | Paginated drafts / create draft |\n| DELETE | `/api/v1/drafts/{id}` | Delete draft |\n| GET/POST | `/api/v1/predictions` | Paginated predictions / create validated prediction |\n| GET/POST | `/api/v1/mistakes` | Paginated mistakes / create mistake |
 | POST | `/api/v1/conversations` | Index a conversation in Elasticsearch |
 | GET | `/api/v1/conversations/search` | Search conversations by text, creator and dates |
 
@@ -46,7 +46,7 @@ Set `OPENAI_API_KEY` to enable LLM analysis. `OPENAI_MODEL` defaults to `gpt-4o-
 - Elasticsearch: `text-conversations` (conversation text plus IDs and date metadata).
 - Grammar Service: `grammatikrule` catalogue and its existing RAG ingestion pipeline.
 
-Draft, prediction and mistake collections are provisioned in the Text Service database; their APIs should be extended as the corresponding UI workflows are introduced. A prediction's `textId` references a text and each `sentimentIds` entry references a sentiment. A mistake references its source text. Keep these relationships validated at write boundaries.
+Draft, prediction and mistake collections are provisioned in the Text Service database and exposed through create/list endpoints (drafts also support delete). A prediction's `textId` references an existing text and every `sentimentIds` entry references an existing sentiment; a mistake references an existing source text. The API validates these relationships at write boundaries.
 
 ## CSV text analysis
 
