@@ -1,1 +1,53 @@
-/* You can add global styles to this file, and also import other style files */
+/* Shared component action styles. These are global because dialog actions are projected content. */
+.dialog .dialog-footer .btn-solid,
+.confirm-dialog .dialog-actions .btn-solid,
+.action-buttons .btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.65rem;
+  padding: .62rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.dialog .dialog-footer .theme-primary,
+.confirm-dialog .dialog-actions .theme-primary,
+.action-buttons .theme-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #7165f5, #5749dc);
+  box-shadow: 0 5px 14px rgb(87 73 220 / 25%);
+}
+.dialog .dialog-footer .theme-secondary,
+.confirm-dialog .dialog-actions .theme-secondary {
+  color: #e9edf4;
+  background: #343a40;
+  border-color: #515861;
+}
+.dialog .dialog-footer .btn-solid:hover,
+.confirm-dialog .dialog-actions .btn-solid:hover,
+.action-buttons .btn-solid:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 20%);
+}
+.dialog .dialog-footer .btn-solid:active,
+.confirm-dialog .dialog-actions .btn-solid:active,
+.action-buttons .btn-solid:active { transform: translateY(0) scale(.98); }
+.dialog .dialog-footer .btn-solid:focus-visible,
+.confirm-dialog .dialog-actions .btn-solid:focus-visible,
+.action-buttons .btn-solid:focus-visible {
+  outline: 3px solid rgb(124 112 255 / 45%);
+  outline-offset: 3px;
+}
+.dialog .dialog-footer .btn-solid:disabled,
+.confirm-dialog .dialog-actions .btn-solid:disabled { opacity: .55; cursor: wait; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dialog .dialog-footer .btn-solid,
+  .confirm-dialog .dialog-actions .btn-solid,
+  .action-buttons .btn-solid { transition: none; }
+}
