@@ -24,7 +24,7 @@ import { UserDraft, UserPage, UserText, UserWritingApi } from '../../core/servic
           @for (draft of drafts; track draft.id) { <article class="item"><strong>Draft · {{ draft.date | date:'mediumDate' }}</strong><p>{{ draft.content.slice(0, 180) }}</p><small>{{ draft.date | date:'medium' }} · {{ draft.id }}</small></article> }
         }
         @if (creatorId.trim() && (tab==='texts' ? textPages : draftPages) > 0) {
-          <footer class="pagination"><span>Page {{ page }} of {{ tab==='texts' ? textPages : draftPages }}</span><div><button [disabled]="page===1" (click)="page--;load()">Previous</button><button [disabled]="page >= (tab==='texts' ? textPages : draftPages)" (click)="page++;load()">Next</button></div></footer>
+          <footer class="pagination"><span>Page {{ page }} of {{ tab==='texts' ? textPages : draftPages }}</span><div><button [disabled]="page===1" (click)="previousPage()">Previous</button><button [disabled]="page >= (tab==='texts' ? textPages : draftPages)" (click)="nextPage()">Next</button></div></footer>
         }
       </section>
     </section>
@@ -38,6 +38,12 @@ export class UserHistory {
   creatorId = ''; tab: 'texts' | 'drafts' = 'texts'; page = 1; size = 10;
   texts: UserText[] = []; drafts: UserDraft[] = [];
   textTotal = 0; draftTotal = 0; textPages = 0; draftPages = 0; loading = false; error = '';
+
+  previousPage(): void { if (this.page > 1) { this.page--; this.load(); } }
+  nextPage(): void {
+    const maxPages = this.tab === 'texts' ? this.textPages : this.draftPages;
+    if (this.page < maxPages) { this.page++; this.load(); }
+  }
 
   load(): void {
     if (!this.creatorId.trim()) return;
