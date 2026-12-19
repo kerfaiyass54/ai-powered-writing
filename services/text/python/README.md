@@ -77,3 +77,11 @@ identifiers and dates separately from full-text content.
 
 Drafts are append-only in this API: there are no update or delete endpoints. Users can
 save a draft or create a published Text through the Text API; the two actions are separate.
+### CSV import preview
+
+`POST /api/v1/texts/import/csv/preview` accepts a multipart `file` upload. CSV headers
+must include `title`, `description`, `content`, and `creatorId`. The endpoint extracts
+rows into the same Text payload shape used by `POST /api/v1/texts`, reports row-level
+validation errors, and does not persist anything. Uploads are limited to 5 MB and 500
+data rows. The caller can let an administrator review/select valid rows before creating
+each selected text through the normal create endpoint.
