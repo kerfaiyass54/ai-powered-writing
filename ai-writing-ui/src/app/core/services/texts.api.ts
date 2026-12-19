@@ -27,6 +27,7 @@ export interface CsvPreviewItem {
   lineNumber: number;
   valid: boolean;
   text: TextInput | null;
+  attributes: Record<string, unknown>;
   errors: Array<{ field: string; message: string }>;
 }
 export interface CsvPreview {
@@ -55,9 +56,10 @@ export class TextsApi {
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/texts/${encodeURIComponent(id)}`);
   }
-  previewCsv(file: File): Observable<CsvPreview> {
+  previewCsv(file: File, desiredAttributes = ''): Observable<CsvPreview> {
     const data = new FormData();
     data.append('file', file);
+    if (desiredAttributes.trim()) data.append('desiredAttributes', desiredAttributes.trim());
     return this.http.post<CsvPreview>(`${this.baseUrl}/texts/import/csv/preview`, data);
   }
 }
