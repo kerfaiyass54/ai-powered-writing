@@ -75,10 +75,6 @@ export class AdminTextCreate {
     if (!chosen.length) return;
     this.saving = true; this.error = '';
     let completed = 0; let failed = 0;
-    chosen.forEach(row => this.api.create(row.text!).subscribe({
-      next: () => { completed++; finish(); },
-      error: () => { failed++; finish(); },
-    }));
     const finish = () => {
       if (completed + failed === chosen.length) {
         this.saving = false;
@@ -86,5 +82,9 @@ export class AdminTextCreate {
         else this.router.navigate(['/admin/texts']);
       }
     };
+    chosen.forEach(row => this.api.create(row.text!).subscribe({
+      next: () => { completed++; finish(); },
+      error: () => { failed++; finish(); },
+    }));
   }
 }
