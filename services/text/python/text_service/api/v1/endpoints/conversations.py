@@ -1,4 +1,6 @@
 from datetime import datetime, timezone
+from math import ceil
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Query, HTTPException, status
@@ -61,13 +63,15 @@ async def index_conversation(
 
 @router.get("/search", response_model=dict)
 async def search_conversations(
-    text_id: str = Query(alias="textId", min_length=1),
+    text_id: str = Query(alias="textId", min_length=1, max_length=128),
     q: str = Query(default="", max_length=256),
-    creator_id: str | None = Query(default=None, alias="creatorId"),
+    creator_id: str | None = Query(default=None, alias="creatorId", min_length=1, max_length=128),
     start: datetime | None = Query(default=None, description="Inclusive start timestamp"),
     end: datetime | None = Query(default=None, description="Inclusive end timestamp"),
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=100),
+    sort_by: Literal["date", "updatedAt"] = Query(default="date", alias="sortBy"),
+    sort_order: Literal["asc", "desc"] = Query(default="desc", alias="sortOrder"),
     repository: ConversationRepository = Depends(get_conversation_repository),
     text_service: TextService = Depends(get_text_service),
 ) -> dict:
@@ -86,6 +90,12 @@ async def search_conversations(
         text_id=text_id, query=q, creator_id=creator_id,
         start=start.isoformat() if start else None,
         end=end.isoformat() if end else None,
-        skip=skip, limit=limit,
+        page=page, size=size, sort_by=sort_by, sort_order=sort_order,
     )
-    return {"items": items, "total": total, "skip": skip, "limit": limit}
+    return {
+        "items": items,
+        "page": page,
+        "size": size,
+        "total": total,
+        "pages": ceil(total / size) if total else 0,
+    }
