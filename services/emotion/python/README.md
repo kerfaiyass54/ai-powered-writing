@@ -35,7 +35,7 @@ Or start the service through the repository Docker Compose stack.
 1. POST /api/v1/datasets/goemotions/import downloads the official split files.
 2. POST /api/v1/training-jobs with logistic_regression, linear_svm, or
    multinomial_nb starts a background training experiment.
-3. GET /api/v1/training-jobs reports job state and validation/test metrics.
+3. GET /api/v1/training-jobs reports job state and validation metrics.
 4. GET /api/v1/models lists candidate models.
 5. POST /api/v1/models/{id}/activate selects the model used for inference.
 6. POST /api/v1/predict returns ranked emotion labels and scores.
