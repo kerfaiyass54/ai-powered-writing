@@ -1,20 +1,55 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { UserWritingApi } from '../../core/services/user-writing.api';
+
 @Component({
   standalone: true,
+  imports: [FormsModule],
   template: `
     <section class="page">
       <p class="eyebrow"><span></span> WRITING STUDIO</p>
-      <h1>Your next great draft<br /><span>starts right here.</span></h1>
-      <p class="lead">A little structure can take an idea a long way. Your focused writing space is getting ready.</p>
-      <div class="editor-card">
-        <div class="editor-toolbar"><span class="toolbar-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19.5 7.1 14 16.9 4.2a2.1 2.1 0 0 1 3 3L10.1 17 5 19.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="toolbar-title">Untitled draft</span><span class="toolbar-status"><i></i> Ready when you are</span></div>
-        <div class="editor-body"><div class="editor-art"><div class="page-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.8h8l4 4v12.4H6a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4v4h4M8 12h8M8 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="page-spark">✦</span></div></div><p class="editor-kicker">A CLEAR PAGE. A WORLD OF POSSIBILITIES.</p><h2>Every good piece starts somewhere.</h2><p class="editor-copy">The editor workspace will connect to your writing tools and AI services in a later step.</p><div class="editor-preview"><span></span><span></span><span></span></div></div>
-        <div class="editor-footer"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.1 7 9.5 4-1.4 7-5.1 7-9.5V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Your drafts stay yours</span><span>Made for your best thinking</span></div>
-      </div>
+      <h1>Turn your idea <span>into something real.</span></h1>
+      <p class="lead">Write freely, then choose whether to keep it as a draft or add it to your text library.</p>
+      <form class="editor" (ngSubmit)="saveText()">
+        <label>Creator ID<input name="creatorId" [(ngModel)]="form.creatorId" required placeholder="Your user ID"></label>
+        <label>Title<input name="title" [(ngModel)]="form.title" required maxlength="180" placeholder="Give your text a title"></label>
+        <label>Description <small>Optional</small><input name="description" [(ngModel)]="form.description" maxlength="2000" placeholder="A short summary"></label>
+        <label>Content<textarea name="content" [(ngModel)]="form.content" required rows="16" placeholder="Start writing here…"></textarea></label>
+        @if (error) { <p class="error" role="alert">{{ error }}</p> }
+        @if (success) { <p class="success" role="status">{{ success }}</p> }
+        <footer><span>Choose how to save your work.</span><div><button class="draft" type="button" [disabled]="saving || !form.creatorId.trim() || !form.content.trim()" (click)="saveDraft()">{{ savingDraft ? 'Saving draft…' : 'Save as draft' }}</button><button class="primary" type="submit" [disabled]="saving || !form.creatorId.trim() || !form.title.trim() || !form.content.trim()">{{ savingText ? 'Saving text…' : 'Save text' }}</button></div></footer>
+      </form>
     </section>
   `,
   styles: [`
-    :host{display:block}.page{max-width:900px;margin:auto;animation:editor-enter .55s var(--ease-out) both}.eyebrow{display:flex;align-items:center;gap:9px;margin:0;color:#745ddd;font-size:.66rem;font-weight:800;letter-spacing:.14em}.eyebrow span{width:7px;height:7px;border-radius:50%;background:#21b48f;box-shadow:0 0 0 4px #21b48f20}h1{margin:18px 0 12px;color:#242239;font-size:clamp(2.35rem,5vw,3.8rem);line-height:1.08;letter-spacing:-.07em}h1 span{color:#765dde}.lead{max-width:600px;margin:0;color:#77768a;font-size:.95rem;line-height:1.75}.editor-card{margin-top:32px;overflow:hidden;border:1px solid #e8e7f0;border-radius:20px;background:#fff;box-shadow:0 18px 55px rgb(42 35 91 / 7%);animation:editor-enter .7s .08s var(--ease-out) both}.editor-toolbar{display:flex;align-items:center;gap:11px;padding:15px 19px;border-bottom:1px solid #efedf4;background:#fdfcff}.toolbar-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;color:#7158d9;background:#f0edff}.toolbar-mark svg{width:16px;height:16px}.toolbar-title{color:#353349;font-size:.77rem;font-weight:700}.toolbar-status{display:flex;align-items:center;gap:7px;margin-left:auto;color:#9693a6;font-size:.68rem}.toolbar-status i{width:6px;height:6px;border-radius:50%;background:#2fbd91}.editor-body{display:flex;min-height:330px;flex-direction:column;align-items:center;justify-content:center;padding:35px 20px;text-align:center;background:radial-gradient(ellipse at 50% 5%,#f7f4ff 0,transparent 58%),#fff}.editor-art{position:relative;display:grid;place-items:center;width:96px;height:96px;margin-bottom:20px;border:1px solid #e8e1ff;border-radius:30px;background:linear-gradient(145deg,#f6f2ff,#fff);box-shadow:0 12px 30px rgb(103 79 208 / 10%);transform:rotate(-5deg)}.page-icon{position:relative;display:grid;place-items:center;width:54px;height:62px;border:1px solid #dfd7ff;border-radius:10px;color:#775fe0;background:white;box-shadow:0 5px 13px rgb(75 60 146 / 9%)}.page-icon svg{width:30px;height:30px}.page-spark{position:absolute;top:-9px;right:-11px;display:grid;place-items:center;width:24px;height:24px;border:2px solid white;border-radius:50%;color:#fff;background:#a288f5;font-size:.7rem}.editor-kicker{margin:0;color:#9a91c6;font-size:.57rem;font-weight:800;letter-spacing:.15em}.editor-body h2{margin:9px 0 7px;color:#323047;font-size:1.19rem;letter-spacing:-.045em}.editor-copy{max-width:410px;margin:0;color:#868397;font-size:.79rem;line-height:1.65}.editor-preview{display:grid;gap:7px;width:min(330px,80%);margin-top:22px}.editor-preview span{height:5px;border-radius:8px;background:linear-gradient(90deg,#eeecf5 0%,#eeecf5 76%,transparent 76%)}.editor-preview span:nth-child(2){background:linear-gradient(90deg,#f1eff7 0%,#f1eff7 92%,transparent 92%)}.editor-preview span:nth-child(3){background:linear-gradient(90deg,#f1eff7 0%,#f1eff7 58%,transparent 58%)}.editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 19px;border-top:1px solid #f0eef5;color:#9390a2;font-size:.66rem}.editor-footer span{display:flex;align-items:center;gap:7px}.editor-footer svg{width:15px;height:15px;color:#17a580}@keyframes editor-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:560px){h1 br{display:none}.editor-footer{align-items:flex-start;flex-direction:column}.editor-body{min-height:300px}}@media(prefers-reduced-motion:reduce){.page,.editor-card{animation:none}}
+    :host{display:block;color:#2d2942}.page{max-width:900px;margin:auto;animation:rise .45s ease both}.eyebrow{display:flex;align-items:center;gap:8px;color:#7760d8;font-size:.62rem;font-weight:850;letter-spacing:.14em}.eyebrow span{width:7px;height:7px;border-radius:50%;background:#20b48e;box-shadow:0 0 0 4px #20b48e20}h1{margin:15px 0 8px;font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.07em}h1 span{color:#765dde}.lead{margin:0;color:#858196;font-size:.82rem}.editor{display:grid;gap:14px;margin-top:25px;padding:23px;border:1px solid #e8e6f0;border-radius:18px;background:#fff;box-shadow:0 15px 45px #29234d0b}.editor label{display:grid;gap:7px;color:#5f5b72;font-size:.7rem;font-weight:750}.editor small{display:inline;color:#a09bad;font-weight:500}.editor input,.editor textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #e5e2ed;border-radius:10px;outline:0;color:#302d45;background:#fff;font:inherit;font-size:.76rem}.editor textarea{resize:vertical;line-height:1.7}.editor input:focus,.editor textarea:focus{border-color:#9b89e8;box-shadow:0 0 0 3px #8c77e91a}.editor footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:15px;border-top:1px solid #efedf4;color:#8b879a;font-size:.67rem}.editor footer>div{display:flex;gap:8px}.primary,.draft{padding:10px 14px;border:0;border-radius:10px;font:inherit;font-size:.71rem;font-weight:750;cursor:pointer}.primary{color:white;background:linear-gradient(135deg,#8972ed,#644bd2)}.draft{border:1px solid #e3def4;color:#6e59c9;background:#f8f6ff}.primary:disabled,.draft:disabled{opacity:.45;cursor:not-allowed}.error,.success{margin:0;padding:10px 12px;border-radius:9px;font-size:.7rem}.error{color:#b94f62;background:#fff4f6}.success{color:#16856c;background:#eaf8f3}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:600px){.editor{padding:17px}.editor footer{align-items:flex-start;flex-direction:column}.editor footer button{flex:1}}@media(prefers-reduced-motion:reduce){.page{animation:none}}
   `],
 })
-export class UserEditor {}
+export class UserEditor {
+  private readonly api = inject(UserWritingApi);
+  private readonly router = inject(Router);
+  form = { creatorId: '', title: '', description: '', content: '' };
+  saving = false; savingDraft = false; savingText = false; error = ''; success = '';
+
+  saveDraft(): void {
+    this.saving = true; this.savingDraft = true; this.error = ''; this.success = '';
+    this.api.createDraft({ creatorId: this.form.creatorId, content: this.form.content })
+      .pipe(finalize(() => { this.saving = false; this.savingDraft = false; }))
+      .subscribe({
+        next: () => { this.success = 'Draft saved. You can find it in My documents.'; },
+        error: () => { this.error = 'Could not save your draft. Check your user ID and try again.'; },
+      });
+  }
+
+  saveText(): void {
+    this.saving = true; this.savingText = true; this.error = ''; this.success = '';
+    this.api.createText({ ...this.form, description: (this.form.description ?? '').trim() || null })
+      .pipe(finalize(() => { this.saving = false; this.savingText = false; }))
+      .subscribe({
+        next: () => this.router.navigate(['/user/history'], { queryParams: { creatorId: this.form.creatorId } }),
+        error: () => { this.error = 'Could not save your text. Check the required fields and try again.'; },
+      });
+  }
+}
