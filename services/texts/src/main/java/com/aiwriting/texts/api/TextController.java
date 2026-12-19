@@ -9,9 +9,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
+@Validated
 @RequestMapping("/api/texts")
 public class TextController {
     private final TextRepository texts;
@@ -32,7 +34,7 @@ public class TextController {
 
     @GetMapping("/search")
     public List<Text> search(@RequestParam @NotBlank String q) {
-        return texts.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(q, q);
+        return texts.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrContentContainingIgnoreCase(q, q, q);
     }
 
     @PostMapping
