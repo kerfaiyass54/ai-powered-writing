@@ -138,27 +138,6 @@ async def create_text(
     )
 
 
-@router.get("", response_model=list[TextEntity])
-async def list_texts(
-    creator_id: str | None = Query(default=None, alias="creatorId"),
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
-    service: TextService = Depends(get_text_service),
-) -> list[TextEntity]:
-    return await service.list(creator_id=creator_id, skip=skip, limit=limit)
-
-
-@router.get("/search", response_model=list[TextEntity])
-async def search_texts(
-    q: str = Query(min_length=1, max_length=256),
-    creator_id: str | None = Query(default=None, alias="creatorId"),
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
-    service: TextService = Depends(get_text_service),
-) -> list[TextEntity]:
-    return await service.search(q, creator_id=creator_id, skip=skip, limit=limit)
-
-
 @router.get("/{text_id}", response_model=TextEntity)
 async def get_text(
     text_id: str, service: TextService = Depends(get_text_service)

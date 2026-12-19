@@ -1,0 +1,29 @@
+name: Grammar Service
+
+on:
+  push:
+    branches: [main, feat/grammar-rules-crud]
+    paths:
+      - "services/grammar/python/**"
+      - ".github/workflows/grammar-service.yml"
+  pull_request:
+    paths:
+      - "services/grammar/python/**"
+      - ".github/workflows/grammar-service.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/grammar/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: services/grammar/python/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q grammar_service
+      - run: python -m pytest -q

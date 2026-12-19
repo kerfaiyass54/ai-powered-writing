@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from elasticsearch import AsyncElasticsearch
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pymongo import AsyncMongoClient
 
@@ -46,6 +47,18 @@ def create_app() -> FastAPI:
         description="Text lifecycle API with MongoDB persistence and Elasticsearch conversation search.",
         version="1.0.0",
         lifespan=lifespan,
+    )
+    allowed_origins = [
+        origin.strip()
+        for origin in settings.cors_origins.split(",")
+        if origin.strip()
+    ]
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
     )
     application.include_router(api_router, prefix=settings.api_v1_prefix)
 
