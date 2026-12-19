@@ -46,6 +46,7 @@ async def index_conversation(
 async def search_conversations(
     text_id: str = Query(alias="textId", min_length=1),
     q: str = Query(default="", max_length=256),
+    creator_id: str | None = Query(default=None, alias="creatorId"),
     start: datetime | None = Query(default=None, description="Inclusive start timestamp"),
     end: datetime | None = Query(default=None, description="Inclusive end timestamp"),
     skip: int = Query(default=0, ge=0),
@@ -57,11 +58,15 @@ async def search_conversations(
         await text_service.get(text_id)
     except TextNotFoundError:
         raise HTTPException(status_code=404, detail="Text not found") from None
+    if start and start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    if end and end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
     if start and end and start > end:
         raise HTTPException(status_code=422, detail="start must be earlier than or equal to end")
 
     items, total = await repository.search(
-        text_id=text_id, query=q,
+        text_id=text_id, query=q, creator_id=creator_id,
         start=start.isoformat() if start else None,
         end=end.isoformat() if end else None,
         skip=skip, limit=limit,
