@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { GrammarLevel, GrammarRule, GrammarRuleInput, GrammarRulesApi } from '../../core/services/grammar-rules.api';
 
@@ -75,6 +76,7 @@ import { GrammarLevel, GrammarRule, GrammarRuleInput, GrammarRulesApi } from '..
 })
 export class AdminGrammarRules implements OnInit {
   private readonly api = inject(GrammarRulesApi);
+  private readonly router = inject(Router);
   readonly Math = Math;
   rules: GrammarRule[] = [];
   page = 1;
@@ -111,7 +113,7 @@ export class AdminGrammarRules implements OnInit {
   }
 
   openCreate(): void {
-    this.editing = false; this.selected = null; this.form = this.emptyForm(); this.error = ''; this.dialog = 'edit';
+    void this.router.navigate(['/admin/grammar-rag']);
   }
 
   openEdit(rule: GrammarRule): void {
