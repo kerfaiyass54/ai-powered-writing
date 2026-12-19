@@ -18,17 +18,25 @@ class MemoryRepository:
     async def get(self, text_id: str) -> TextEntity | None:
         return self.items.get(text_id)
 
-    async def list(self, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
+    async def list(self, *, creator_id: str | None, date_from: str | None, date_to: str | None,
+                   page: int, size: int, sort_by: str, sort_order: str) -> tuple[list[TextEntity], int]:
         values = list(self.items.values())
         if creator_id:
             values = [value for value in values if value.creator_id == creator_id]
-        return values[skip:skip + limit]
+        values.sort(key=lambda value: getattr(value, "title" if sort_by == "title" else "date"),
+                    reverse=sort_order == "desc")
+        total = len(values)
+        start = (page - 1) * size
+        return values[start:start + size], total
 
-    async def search(self, query: str, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
+    async def search(self, query: str, *, creator_id: str | None, date_from: str | None, date_to: str | None,
+                     page: int, size: int, sort_by: str, sort_order: str) -> tuple[list[TextEntity], int]:
         values = [value for value in self.items.values() if query.casefold() in value.content.casefold()]
         if creator_id:
             values = [value for value in values if value.creator_id == creator_id]
-        return values[skip:skip + limit]
+        total = len(values)
+        start = (page - 1) * size
+        return values[start:start + size], total
 
     async def update(self, text: TextEntity) -> TextEntity | None:
         if text.id not in self.items:
@@ -62,9 +70,16 @@ async def test_text_http_lifecycle() -> None:
         assert updated.status_code == 200
         assert updated.json()["description"] is None
 
-        listed = await client.get("/api/v1/texts", params={"creatorId": "creator-7"})
+        listed = await client.get("/api/v1/texts", params={
+            "creatorId": "creator-7", "page": 1, "size": 1,
+            "sortBy": "title", "sortOrder": "asc",
+        })
         assert listed.status_code == 200
-        assert len(listed.json()) == 1
+        assert listed.json()["page"] == 1
+        assert listed.json()["size"] == 1
+        assert listed.json()["total"] == 1
+        assert listed.json()["pages"] == 1
+        assert len(listed.json()["items"]) == 1
 
         deleted = await client.delete(f"/api/v1/texts/{text_id}")
         assert deleted.status_code == 204
