@@ -6,7 +6,7 @@ on:
       - "services/text/**"
       - ".github/workflows/text-service.yml"
   push:
-    branches: [main]
+    branches: [main, feat/text-fastapi-domain]
     paths:
       - "services/text/**"
       - ".github/workflows/text-service.yml"
@@ -29,4 +29,6 @@ jobs:
       - name: Compile
         run: python -m compileall -q text_service tests
       - name: Test
+        env:
+          PYTHONPATH: .
         run: python -m pytest -q
