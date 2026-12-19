@@ -1,11 +1,12 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from text_service.api.dependencies import get_text_service
+from text_service.application.services.emotion_models import AnalyzeRequest, analyze
 from text_service.application.services.text_service import TextNotFoundError, TextService
 
 router = APIRouter()
@@ -34,31 +35,33 @@ async def analyze_text_emotions(
     if not content.strip():
         raise HTTPException(status_code=422, detail="Text content cannot be empty")
 
-    service_url = request.app.state.emotion_service_url.rstrip("/")
-    try:
-        async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.post(
-                f"{service_url}/api/v1/analyze",
-                json={"text": content, "threshold": payload.threshold},
-            )
-            response.raise_for_status()
-            analysis = response.json()
-    except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail="Emotion analysis service is unavailable") from exc
+    # Model inference and optional explanation run in a worker thread so CPU/network
+    # work does not block the Text Service's async event loop.
+    analysis = await run_in_threadpool(
+        analyze, AnalyzeRequest(text=content, threshold=payload.threshold)
+    )
+    if (
+        not isinstance(analysis, dict)
+        or not isinstance(analysis.get("modelId"), str)
+        or not isinstance(analysis.get("predictions"), list)
+        or not isinstance(analysis.get("allScores"), list)
+    ):
+        raise HTTPException(status_code=502, detail="Emotion model returned an invalid response")
 
     created_at = datetime.now(timezone.utc)
     record = {
         "_id": str(uuid4()),
+        "recordType": "emotion_analysis",
         "idCreator": text.creator_id,
         "textId": text.id,
         "originalContent": text.content,
         "correctedContent": content,
         "usedCorrectedContent": bool(corrected),
-        "modelId": analysis.get("modelId"),
-        "predictions": analysis.get("predictions", []),
-        "allScores": analysis.get("allScores", []),
-        "agentUsed": analysis.get("agentUsed", False),
-        "agentConclusion": analysis.get("agentConclusion", ""),
+        "modelId": analysis["modelId"],
+        "predictions": analysis["predictions"],
+        "allScores": analysis["allScores"],
+        "agentUsed": bool(analysis.get("agentUsed", False)),
+        "agentConclusion": str(analysis.get("agentConclusion", "")),
         "date": created_at,
     }
     await request.app.state.prediction_collection.insert_one(record)
