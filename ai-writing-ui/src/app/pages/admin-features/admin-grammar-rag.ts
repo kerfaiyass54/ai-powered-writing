@@ -76,7 +76,13 @@ export class AdminGrammarRag implements OnDestroy {
   add(rule:RagCandidate,index:number){if(!this.job||this.added.has(index)||this.adding!==null)return;this.adding=index;
     this.rulesApi.create({title:rule.title.slice(0,180),description:rule.description.slice(0,3000),level:rule.level}).subscribe({next:()=>{this.added.add(index);this.adding=null;},error:e=>{this.adding=null;this.error=this.message(e,'Could not add this candidate. Check for duplicate titles and try again.');}});
   }
-  stageDone(i:number){if(!this.job)return this.job?.status==='completed';const order=this.stages.findIndex(s=>s.key===this.job?.status);return this.job.status==='completed'||(order>=0&&i<order);}
+  stageDone(i:number):boolean {
+    const job = this.job;
+    if (job === null) return false;
+    if (job.status === 'completed') return true;
+    const order = this.stages.findIndex(stage => stage.key === job.status);
+    return order >= 0 && i < order;
+  }
   stageCurrent(key:string){return this.job?.status===key;}
   private message(e:unknown,fallback:string){const error=e as HttpErrorResponse;return typeof error.error?.detail==='string'?error.error.detail:fallback;}
   ngOnDestroy(){this.poll?.unsubscribe();}
