@@ -44,7 +44,7 @@ Example trigger:
 
 ## Motion and interaction
 
-Shared components use short entrance, reveal, hover, press, progress and loading animations to make state changes easier to follow. Motion respects the operating system's `prefers-reduced-motion` setting; decorative movement is disabled when reduced motion is requested.
+Every shared Angular component host now gets a consistent entrance animation when it is mounted, including after route/view changes. The shared entrance uses a subtle fade, upward movement, and slight de-blur/scale settle; individual components add their own contextual motion for details, chart options, progress, loading, menus and actions. Motion respects the operating system's `prefers-reduced-motion` setting, which disables the entrance and decorative animations.
 
 ## Lists and responsiveness
 
