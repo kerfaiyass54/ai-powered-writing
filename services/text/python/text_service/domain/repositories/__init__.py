@@ -1,1 +1,1 @@
-"""Repository ports used by the application layer."""
+"""Repository interfaces (ports)."""

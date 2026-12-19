@@ -1,1 +1,1 @@
-"""Persistence and external service adapters."""
+"""Infrastructure adapters."""

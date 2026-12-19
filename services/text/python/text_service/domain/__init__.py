@@ -1,1 +1,1 @@
-"""Text and conversation domain models and ports."""
+"""Domain models and repository ports."""

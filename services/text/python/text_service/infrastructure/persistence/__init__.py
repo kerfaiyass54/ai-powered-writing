@@ -1,1 +1,1 @@
-"""Database repository implementations."""
+"""Persistence adapters."""

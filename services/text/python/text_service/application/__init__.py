@@ -1,1 +1,1 @@
-"""Use cases and application services."""
+"""Application use cases."""

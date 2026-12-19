@@ -13,16 +13,11 @@ class TextService:
     def __init__(self, repository: TextRepository) -> None:
         self.repository = repository
 
-    async def create(
-        self, *, title: str, description: str | None, content: str, creator_id: str
-    ) -> TextEntity:
+    async def create(self, *, title: str, description: str | None, content: str, creator_id: str) -> TextEntity:
         entity = TextEntity(
-            id=str(uuid4()),
-            title=title.strip(),
+            id=str(uuid4()), title=title.strip(),
             description=description.strip() if description else None,
-            content=content,
-            creatorId=creator_id,
-            date=datetime.now(timezone.utc),
+            content=content, creatorId=creator_id, date=datetime.now(timezone.utc),
         )
         return await self.repository.create(entity)
 
@@ -32,21 +27,14 @@ class TextService:
             raise TextNotFoundError(text_id)
         return text
 
-    async def list(
-        self, *, creator_id: str | None, skip: int, limit: int
-    ) -> list[TextEntity]:
+    async def list(self, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
         return await self.repository.list(creator_id=creator_id, skip=skip, limit=limit)
 
-    async def search(
-        self, query: str, *, creator_id: str | None, skip: int, limit: int
-    ) -> list[TextEntity]:
-        return await self.repository.search(
-            query, creator_id=creator_id, skip=skip, limit=limit
-        )
+    async def search(self, query: str, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
+        return await self.repository.search(query, creator_id=creator_id, skip=skip, limit=limit)
 
     async def update(
-        self, text_id: str, *, title: str | None, description: str | None,
-        content: str | None,
+        self, text_id: str, *, title: str | None, description: str | None, content: str | None
     ) -> TextEntity:
         current = await self.get(text_id)
         changes = {}
