@@ -32,16 +32,17 @@ export class ComponentShowcase {
   dialogOpen = signal(false);
   notice = signal('Ready to explore the component library.');
   columns: TableColumn[] = [
-    { key: 'name', label: 'Component', sortable: true },
-    { key: 'category', label: 'Category', sortable: true },
-    { key: 'status', label: 'Status' }
+    { key: 'name', label: 'Component', type: 'text', sortable: true },
+    { key: 'category', label: 'Category', type: 'category', sortable: true },
+    { key: 'usage', label: 'Uses', type: 'number', sortable: true, width: '6.5rem' },
+    { key: 'status', label: 'Status', type: 'status' }
   ];
   rows = [
-    { id: 1, name: 'Submit button', category: 'Actions', status: 'Ready' },
-    { id: 2, name: 'Details panel', category: 'Content', status: 'Ready' },
-    { id: 3, name: 'Paginated table', category: 'Data', status: 'Ready' },
-    { id: 4, name: 'Chart preview', category: 'Visualization', status: 'Ready' },
-    { id: 5, name: 'Dialog confirm', category: 'Overlay', status: 'Ready' }
+    { id: 1, name: 'Submit button', category: 'Actions', usage: 128, status: 'Ready' },
+    { id: 2, name: 'Details panel', category: 'Content', usage: 84, status: 'Ready' },
+    { id: 3, name: 'Paginated table', category: 'Data', usage: 63, status: 'In progress' },
+    { id: 4, name: 'Chart preview', category: 'Visualization', usage: 47, status: 'Ready' },
+    { id: 5, name: 'Dialog confirm', category: 'Overlay', usage: 29, status: 'Ready' }
   ];
   onChartType(id: string): void { this.chartType.set(id); }
   refresh(): void { this.chartKey.update(value => value + 1); this.notice.set('Chart preview refreshed.'); }
