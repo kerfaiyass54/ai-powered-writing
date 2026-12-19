@@ -32,7 +32,7 @@ import { GrammarRagApi, RagCandidate, RagJob, RagOptions } from '../../core/serv
       </section>
       <section class="panel pipeline">
         <div class="step"><b>02</b><div><h2>Processing pipeline</h2><p>Each stage reports its current state.</p></div></div>
-        @if(!job){<div class="idle"><span>◈</span><h3>Ready for ingestion</h3><p>Your document will move through extraction, chunking, retrieval, reranking and rule proposal.</p></div>}
+        @if(!job){<div class="idle"><span>◈</span><h3>Ready for ingestion</h3><p>An agent team plans searches, retrieves evidence, reranks passages, extracts rules and critiques every candidate.</p></div>}
         @else{
           <div class="job-meta"><strong>{{job.filename}}</strong><span [class]="'status '+job.status">{{job.status.replace('_',' ')}}</span></div>
           <div class="progress"><span [style.width.%]="job.progress"></span></div><div class="progress-meta"><b>{{job.progress}}%</b><span>{{job.current_step}}</span></div>
@@ -65,8 +65,8 @@ export class AdminGrammarRag implements OnDestroy {
   file:File|null=null; job:RagJob|null=null; error=''; uploading=false; adding:number|null=null;
   added=new Set<number>(); private poll?:Subscription;
   options:RagOptions={chunk_size:900,chunk_overlap:120,top_k:12,rerank_top_n:6,use_reranking:true,retrieval_mode:'hybrid',language:'auto'};
-  stages=[{key:'extracting',label:'Document extraction',detail:'Parse text and document metadata'},{key:'chunking',label:'Chunking',detail:'Split content with overlap'},{key:'indexing',label:'Index preparation',detail:'Prepare searchable passages'},{key:'retrieving',label:'Retrieval',detail:'Find grammar-relevant passages'},{key:'reranking',label:'Reranking',detail:'Promote the strongest evidence'},{key:'extracting_rules',label:'Rule extraction',detail:'Propose rules with evidence'}];
-  get active(){return !!this.job && ['queued','extracting','chunking','indexing','retrieving','reranking','extracting_rules'].includes(this.job.status);}
+  stages=[{key:'extracting',label:'Document extraction',detail:'Parse text and document metadata'},{key:'chunking',label:'Chunking',detail:'Split content with overlap'},{key:'planning',label:'Agent planning',detail:'Create multiple grammar-focused search intents'},{key:'retrieving',label:'Multi-query retrieval',detail:'Collect relevant passages across intents'},{key:'reranking',label:'Reranking',detail:'Prioritize the strongest evidence'},{key:'extracting_rules',label:'Rule extraction',detail:'Generate structured rule candidates'},{key:'critiquing',label:'Evidence critic',detail:'Reject unsupported or duplicate candidates'}];
+  get active(){return !!this.job && ['queued','extracting','chunking','planning','indexing','retrieving','reranking','extracting_rules','critiquing'].includes(this.job.status);}
   choose(event:Event){const input=event.target as HTMLInputElement;this.file=input.files?.[0]??null;this.error='';}
   start(){if(!this.file||this.uploading||this.active)return;this.uploading=true;this.error='';this.job=null;this.added.clear();
     this.rag.upload(this.file,this.options).subscribe({next:job=>{this.job=job;this.uploading=false;this.watch(job.id);},error:e=>{this.uploading=false;this.error=this.message(e,'Upload failed. Check file type, size and service availability.');}});
