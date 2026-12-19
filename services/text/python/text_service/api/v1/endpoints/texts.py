@@ -1,3 +1,7 @@
+from datetime import datetime, timezone
+from math import ceil
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -63,6 +67,65 @@ class TextUpdate(BaseModel):
     @classmethod
     def normalize_description(cls, value: str | None) -> str | None:
         return (value.strip() or None) if value is not None else None
+
+
+def _page(items: list[TextEntity], total: int, page: int, size: int) -> dict:
+    return {
+        "items": items,
+        "page": page,
+        "size": size,
+        "total": total,
+        "pages": ceil(total / size) if total else 0,
+    }
+
+
+def _date_filter(value: datetime | None) -> str | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
+
+
+@router.get("", response_model=dict)
+async def list_texts(
+    creator_id: str | None = Query(default=None, alias="creatorId", min_length=1, max_length=128),
+    date_from: datetime | None = Query(default=None, alias="dateFrom"),
+    date_to: datetime | None = Query(default=None, alias="dateTo"),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=100),
+    sort_by: Literal["date", "title", "creatorId"] = Query(default="date", alias="sortBy"),
+    sort_order: Literal["asc", "desc"] = Query(default="desc", alias="sortOrder"),
+    service: TextService = Depends(get_text_service),
+) -> dict:
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(status_code=422, detail="dateFrom must be earlier than or equal to dateTo")
+    items, total = await service.list(
+        creator_id=creator_id, date_from=_date_filter(date_from), date_to=_date_filter(date_to),
+        page=page, size=size, sort_by=sort_by, sort_order=sort_order,
+    )
+    return _page(items, total, page, size)
+
+
+@router.get("/search", response_model=dict)
+async def search_texts(
+    q: str = Query(min_length=1, max_length=256),
+    creator_id: str | None = Query(default=None, alias="creatorId", min_length=1, max_length=128),
+    date_from: datetime | None = Query(default=None, alias="dateFrom"),
+    date_to: datetime | None = Query(default=None, alias="dateTo"),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=20, ge=1, le=100),
+    sort_by: Literal["relevance", "date", "title", "creatorId"] = Query(default="relevance", alias="sortBy"),
+    sort_order: Literal["asc", "desc"] = Query(default="desc", alias="sortOrder"),
+    service: TextService = Depends(get_text_service),
+) -> dict:
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(status_code=422, detail="dateFrom must be earlier than or equal to dateTo")
+    items, total = await service.search(
+        q, creator_id=creator_id, date_from=_date_filter(date_from), date_to=_date_filter(date_to),
+        page=page, size=size, sort_by=sort_by, sort_order=sort_order,
+    )
+    return _page(items, total, page, size)
 
 
 @router.post("", response_model=TextEntity, status_code=status.HTTP_201_CREATED)
