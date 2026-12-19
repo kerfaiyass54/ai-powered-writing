@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', loadComponent: () => import('./pages/admin-features/admin-home').then((m) => m.AdminHome) },
       { path: 'users', loadComponent: () => import('./pages/admin-features/admin-users').then((m) => m.AdminUsers) },
       { path: 'content', loadComponent: () => import('./pages/admin-features/admin-content').then((m) => m.AdminContent) },
+      { path: 'grammar-rules', loadComponent: () => import('./pages/admin-features/admin-grammar-rules').then((m) => m.AdminGrammarRules) },
     ],
   },
   { path: 'components', loadComponent: () => import('./pages/component-showcase/component-showcase').then((m) => m.ComponentShowcase) },
