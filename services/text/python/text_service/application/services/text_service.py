@@ -1,0 +1,67 @@
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from text_service.domain.entities.text import TextEntity
+from text_service.domain.repositories.text_repository import TextRepository
+
+
+class TextNotFoundError(Exception):
+    pass
+
+
+class TextService:
+    def __init__(self, repository: TextRepository) -> None:
+        self.repository = repository
+
+    async def create(
+        self, *, title: str, description: str | None, content: str, creator_id: str
+    ) -> TextEntity:
+        entity = TextEntity(
+            id=str(uuid4()),
+            title=title.strip(),
+            description=description.strip() if description else None,
+            content=content,
+            creatorId=creator_id,
+            date=datetime.now(timezone.utc),
+        )
+        return await self.repository.create(entity)
+
+    async def get(self, text_id: str) -> TextEntity:
+        text = await self.repository.get(text_id)
+        if text is None:
+            raise TextNotFoundError(text_id)
+        return text
+
+    async def list(
+        self, *, creator_id: str | None, skip: int, limit: int
+    ) -> list[TextEntity]:
+        return await self.repository.list(creator_id=creator_id, skip=skip, limit=limit)
+
+    async def search(
+        self, query: str, *, creator_id: str | None, skip: int, limit: int
+    ) -> list[TextEntity]:
+        return await self.repository.search(
+            query, creator_id=creator_id, skip=skip, limit=limit
+        )
+
+    async def update(
+        self, text_id: str, *, title: str | None, description: str | None,
+        content: str | None,
+    ) -> TextEntity:
+        current = await self.get(text_id)
+        changes = {}
+        if title is not None:
+            changes["title"] = title.strip()
+        if description is not None:
+            changes["description"] = description.strip()
+        if content is not None:
+            changes["content"] = content
+        updated = current.model_copy(update=changes)
+        result = await self.repository.update(updated)
+        if result is None:
+            raise TextNotFoundError(text_id)
+        return result
+
+    async def delete(self, text_id: str) -> None:
+        if not await self.repository.delete(text_id):
+            raise TextNotFoundError(text_id)
