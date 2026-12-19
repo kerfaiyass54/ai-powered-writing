@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     service_name: str = "text-service"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
+    cors_origins: str = "http://localhost:4200"
     mongodb_url: str = "mongodb://localhost:27017"
     mongodb_database: str = "ai_writing"
     mongodb_text_collection: str = "texts"
