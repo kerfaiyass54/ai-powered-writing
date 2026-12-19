@@ -72,3 +72,28 @@ The Emotion Model Service runs on port 8005. Import GoEmotions, train candidate
 models and activate one through the admin Emotion models page before analyzing
 texts. See the Emotion Model Service README for dataset, training and evaluation
 details.
+
+
+## GoEmotions multi-label emotion analysis
+
+The Text Service also owns GoEmotions dataset import, model training, model
+registry, activation, holdout evaluation and inference. Model artifacts and
+dataset splits are stored under `EMOTION_DATA_DIR` (default
+`/data/emotion` in Docker). The local Compose stack mounts the persistent
+`emotion_data` volume into the Text Service.
+
+- Dataset status/import: `GET /api/v1/emotion-models/datasets`,
+  `POST /api/v1/emotion-models/datasets/goemotions/import`
+- Training jobs: `POST /api/v1/emotion-models/training-jobs`,
+  `GET /api/v1/emotion-models/training-jobs`
+- Model registry: `GET /api/v1/emotion-models/models`,
+  `POST /api/v1/emotion-models/models/{id}/activate`,
+  `POST /api/v1/emotion-models/models/{id}/evaluate-test`
+- Inference: `POST /api/v1/emotion-models/predict`
+- Saved text workflow: `POST /api/v1/texts/{id}/emotion-analysis`
+
+GoEmotions contains English-language Reddit comments and its predictions are
+estimates of emotions expressed in text, not definitive claims about a writer's
+internal state. The model-management endpoints are intended for the local
+development stack; add administrator authentication before exposing them
+outside a trusted local environment.
