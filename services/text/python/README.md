@@ -67,3 +67,13 @@ An empty result has `items: []`, `total: 0`, and `pages: 0`.
 Text records expose `id`, `title`, `description`, `content`, `creatorId` and `date`.
 MongoDB maintains creator/date and text-search indexes. Elasticsearch maps conversation
 identifiers and dates separately from full-text content.
+
+
+### CSV import preview
+
+`POST /api/v1/texts/import/csv/preview` accepts a multipart `file` upload. CSV headers
+must include `title`, `description`, `content`, and `creatorId`. The endpoint extracts
+rows into the same Text payload shape used by `POST /api/v1/texts`, reports row-level
+validation errors, and does not persist anything. Uploads are limited to 5 MB and 500
+data rows. The caller can let an administrator review/select valid rows before creating
+each selected text through the normal create endpoint.
