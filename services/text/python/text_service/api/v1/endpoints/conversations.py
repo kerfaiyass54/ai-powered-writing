@@ -13,7 +13,7 @@ router = APIRouter()
 
 
 class ConversationIndexRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    model_config = ConfigDict(populate_by_name=True, extra="forbid", str_strip_whitespace=True)
     text_id: str = Field(alias="textId", min_length=1, max_length=128)
     creator_id: str = Field(alias="creatorId", min_length=1, max_length=128)
     content: str = Field(min_length=1, max_length=200_000)
@@ -45,13 +45,24 @@ async def index_conversation(
 async def search_conversations(
     text_id: str = Query(alias="textId", min_length=1),
     q: str = Query(default="", max_length=256),
-    start: str | None = Query(default=None, description="Inclusive ISO-8601 date filter"),
-    end: str | None = Query(default=None, description="Inclusive ISO-8601 date filter"),
+    start: datetime | None = Query(default=None, description="Inclusive start timestamp"),
+    end: datetime | None = Query(default=None, description="Inclusive end timestamp"),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     repository: ConversationRepository = Depends(get_conversation_repository),
+    text_service: TextService = Depends(get_text_service),
 ) -> dict:
+    try:
+        await text_service.get(text_id)
+    except TextNotFoundError:
+        raise HTTPException(status_code=404, detail="Text not found") from None
+    if start and end and start > end:
+        raise HTTPException(status_code=422, detail="start must be earlier than or equal to end")
+
     items, total = await repository.search(
-        text_id=text_id, query=q, start=start, end=end, skip=skip, limit=limit
+        text_id=text_id, query=q,
+        start=start.isoformat() if start else None,
+        end=end.isoformat() if end else None,
+        skip=skip, limit=limit,
     )
     return {"items": items, "total": total, "skip": skip, "limit": limit}
