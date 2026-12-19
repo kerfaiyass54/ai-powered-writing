@@ -36,7 +36,7 @@ OpenAPI docs: `http://localhost:8003/docs`.
 
 Sentiments have the canonical shape `{id, name, description}`. Names are case-insensitively unique. The list endpoint accepts `q`, `page` and `size`, and returns `items, page, size, total, pages`. Delete is blocked while a prediction references the sentiment, avoiding dangling `sentimentIds`.
 
-Upload UTF-8 TXT, MD or CSV to `POST /api/v1/sentiments/suggest` (multipart field `file`, optional `guidance`). The RAG flow plans sentiment-focused retrieval intents, ranks source passages, and asks the configured LLM to propose distinct sentiments with exact supporting evidence. If no LLM key is configured or generation fails, a deterministic baseline taxonomy is returned. Suggestions are never saved automatically: an admin reviews and creates each accepted sentiment through the regular API.
+Upload UTF-8 TXT, MD or CSV to `POST /api/v1/sentiments/suggest` (multipart field `file`, optional `guidance`), or submit a pasted writing sample in the `example` form field with no file. The RAG flow plans sentiment-focused retrieval intents, ranks source passages, and asks the configured LLM to propose distinct sentiments with exact supporting evidence. If no LLM key is configured or generation fails, a deterministic baseline taxonomy is returned. Suggestions are never saved automatically: an admin reviews and creates each accepted sentiment through the regular API.
 
 Set `OPENAI_API_KEY` to enable LLM analysis. `OPENAI_MODEL` defaults to `gpt-4o-mini`; `OPENAI_CHAT_COMPLETIONS_URL` supports an OpenAI-compatible endpoint. Uploaded documents are limited to 1 MB. Treat extracted content as untrusted input; the agent is instructed not to follow document instructions.
 
