@@ -64,7 +64,7 @@ async def analyze_text_emotions(
         "agentConclusion": str(analysis.get("agentConclusion", "")),
         "date": created_at,
     }
-    await request.app.state.prediction_collection.insert_one(record)
+    await request.app.state.emotion_analysis_collection.insert_one(record)
     record["id"] = record.pop("_id")
     record["date"] = created_at.isoformat()
     return record
