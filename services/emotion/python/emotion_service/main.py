@@ -179,16 +179,14 @@ def run_training(job_id: str, algorithm: str) -> None:
         splits = load_splits()
         train_x, train_y = splits["train"]
         dev_x, dev_y = splits["dev"]
-        test_x, test_y = splits["test"]
-        if not train_x or not dev_x or not test_x:
-            raise ValueError("The imported dataset contains an empty split.")
+        if not train_x or not dev_x:
+            raise ValueError("The imported training or validation split is empty.")
         from sklearn.preprocessing import MultiLabelBinarizer
         encoder = MultiLabelBinarizer(classes=EMOTIONS)
         train_matrix = encoder.fit_transform(train_y)
         estimator = build_estimator(algorithm)
         estimator.fit(train_x, train_matrix)
         validation = score_model(estimator, dev_x, dev_y)
-        test = score_model(estimator, test_x, test_y)
         model_id = str(uuid.uuid4())
         artifact = MODEL_DIR / f"{model_id}.joblib"
         joblib.dump({"pipeline": estimator, "labels": EMOTIONS}, artifact)
@@ -200,7 +198,6 @@ def run_training(job_id: str, algorithm: str) -> None:
             "artifactPath": str(artifact),
             "labels": EMOTIONS,
             "validationMetrics": validation,
-            "testMetrics": test,
             "selectionMetric": "validationMetrics.macroF1",
             "status": "candidate",
             "createdAt": now(),
@@ -208,7 +205,7 @@ def run_training(job_id: str, algorithm: str) -> None:
         write_json(MODEL_DIR / f"{model_id}.json", model)
         job.update({
             "status": "completed", "modelId": model_id, "validationMetrics": validation,
-            "testMetrics": test, "completedAt": now(),
+            "completedAt": now(),
         })
     except Exception as exc:
         job.update({"status": "failed", "error": str(exc), "completedAt": now()})
@@ -296,8 +293,9 @@ def list_models() -> dict[str, Any]:
     active = read_json(DATA_DIR / "active-model.json", {})
     for item in items:
         item["status"] = "active" if item["id"] == active.get("modelId") else "candidate"
+    final_test = read_json(DATA_DIR / "final-test-evaluation.json", {})
     return {"items": sorted(items, key=lambda item: item.get("createdAt", ""), reverse=True),
-            "activeModelId": active.get("modelId")}
+            "activeModelId": active.get("modelId"), "finalTestModelId": final_test.get("modelId")}
 
 
 @app.post("/api/v1/models/{model_id}/activate")
@@ -318,6 +316,32 @@ def active_model() -> dict[str, Any]:
     if not model:
         raise HTTPException(status_code=404, detail="Active model metadata is missing.")
     return model
+
+
+@app.post("/api/v1/models/{model_id}/evaluate-test")
+def evaluate_final_test(model_id: str) -> dict[str, Any]:
+    """Evaluate the admin-selected active candidate on the untouched test split once."""
+    active = read_json(DATA_DIR / "active-model.json")
+    if not active or active.get("modelId") != model_id:
+        raise HTTPException(status_code=409, detail="Activate the selected model before final test evaluation.")
+    marker_path = DATA_DIR / "final-test-evaluation.json"
+    previous = read_json(marker_path)
+    if previous:
+        if previous.get("modelId") != model_id:
+            raise HTTPException(status_code=409, detail="The holdout test split has already been used for another model.")
+        return previous
+    model_info = read_json(MODEL_DIR / f"{model_id}.json")
+    if not model_info:
+        raise HTTPException(status_code=404, detail="Model not found.")
+    test_x, test_y = load_splits()["test"]
+    bundle = joblib.load(model_info["artifactPath"])
+    metrics = score_model(bundle["pipeline"], test_x, test_y)
+    result = {"modelId": model_id, "metrics": metrics, "evaluatedAt": now()}
+    model_info["testMetrics"] = metrics
+    model_info["testEvaluatedAt"] = result["evaluatedAt"]
+    write_json(MODEL_DIR / f"{model_id}.json", model_info)
+    write_json(marker_path, result)
+    return result
 
 
 @app.post("/api/v1/predict")
