@@ -130,13 +130,36 @@ def build_estimator(algorithm: str) -> Pipeline:
     ])
 
 
+def score_matrix(model: Pipeline, texts: list[str]) -> np.ndarray:
+    vector = model.named_steps["tfidf"].transform(texts)
+    classifier = model.named_steps["classifier"]
+    if hasattr(classifier, "predict_proba"):
+        return np.asarray(classifier.predict_proba(vector), dtype=float)
+    decision = np.asarray(classifier.decision_function(vector), dtype=float)
+    if decision.ndim == 1:
+        decision = decision.reshape(-1, 1)
+    return 1.0 / (1.0 + np.exp(-np.clip(decision, -30, 30)))
+
+
+def threshold_predictions(scores: np.ndarray, threshold: float = 0.35) -> np.ndarray:
+    predicted = np.asarray(scores >= threshold, dtype=int)
+    neutral_index = EMOTIONS.index("neutral")
+    for row_index, row in enumerate(predicted):
+        # Neutral is exclusive in GoEmotions; keep it only when no other label fires.
+        if np.any(row[:neutral_index]):
+            row[neutral_index] = 0
+        if not np.any(row):
+            row[int(np.argmax(scores[row_index]))] = 1
+    return predicted
+
+
 def score_model(model: Pipeline, texts: list[str], labels: list[list[str]]) -> dict[str, Any]:
-    predicted = model.predict(texts)
-    # OneVsRest returns a binary indicator matrix for multi-label targets.
+    # Evaluation uses the same score threshold and neutral handling as inference.
+    scores = score_matrix(model, texts)
+    predicted = threshold_predictions(scores)
     from sklearn.preprocessing import MultiLabelBinarizer
     encoder = MultiLabelBinarizer(classes=EMOTIONS)
     expected = encoder.fit_transform(labels)
-    predicted = np.asarray(predicted, dtype=int)
     return {
         "macroF1": round(float(f1_score(expected, predicted, average="macro", zero_division=0)), 4),
         "microF1": round(float(f1_score(expected, predicted, average="micro", zero_division=0)), 4),
@@ -146,7 +169,6 @@ def score_model(model: Pipeline, texts: list[str], labels: list[list[str]]) -> d
         "subsetAccuracy": round(float(np.mean(np.all(expected == predicted, axis=1))), 4),
         "examples": len(texts),
     }
-
 
 def run_training(job_id: str, algorithm: str) -> None:
     job_path = JOB_DIR / f"{job_id}.json"
@@ -308,21 +330,15 @@ def predict(payload: PredictRequest) -> dict[str, Any]:
         raise HTTPException(status_code=409, detail="Active model metadata is missing.")
     bundle = joblib.load(model_info["artifactPath"])
     pipeline: Pipeline = bundle["pipeline"]
-    estimator = pipeline.named_steps["classifier"]
-    vector = pipeline.named_steps["tfidf"].transform([payload.text])
-    raw = estimator.predict(vector)[0]
-    scores: list[float]
-    if hasattr(estimator, "predict_proba"):
-        scores = estimator.predict_proba(vector)[0].tolist()
-    else:
-        decision = np.asarray(estimator.decision_function(vector))[0]
-        scores = (1 / (1 + np.exp(-decision))).tolist()
+    scores = score_matrix(pipeline, [payload.text])[0]
     ranked = sorted(
         [{"emotion": label, "score": round(float(score), 4)}
          for label, score in zip(EMOTIONS, scores)],
         key=lambda item: item["score"], reverse=True,
     )
     selected = [item for item in ranked if item["score"] >= payload.threshold]
+    if any(item["emotion"] != "neutral" for item in selected):
+        selected = [item for item in selected if item["emotion"] != "neutral"]
     if not selected and ranked:
         selected = ranked[:1]
     return {
