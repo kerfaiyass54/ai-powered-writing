@@ -11,5 +11,5 @@ export class SentimentsApi {
  create(input:Pick<Sentiment,'name'|'description'>):Observable<Sentiment>{return this.http.post<Sentiment>(this.base,input);}
  update(id:string,input:Pick<Sentiment,'name'|'description'>):Observable<Sentiment>{return this.http.put<Sentiment>(this.base+'/'+encodeURIComponent(id),input);}
  delete(id:string):Observable<void>{return this.http.delete<void>(this.base+'/'+encodeURIComponent(id));}
- suggest(file:File,guidance=''):Observable<{suggestions:SentimentSuggestion[];retrievedPassages:number}>{const body=new FormData();body.append('file',file);body.append('guidance',guidance);return this.http.post<{suggestions:SentimentSuggestion[];retrievedPassages:number}>(this.base+'/suggest',body);}
+ suggest(file:File|null,guidance='',example=''):Observable<{suggestions:SentimentSuggestion[];retrievedPassages:number}>{const body=new FormData();if(file)body.append('file',file);body.append('guidance',guidance);body.append('example',example);return this.http.post<{suggestions:SentimentSuggestion[];retrievedPassages:number}>(this.base+'/suggest',body);}
 }
