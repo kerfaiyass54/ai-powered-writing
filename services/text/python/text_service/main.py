@@ -1,4 +1,5 @@
-import os\nfrom contextlib import asynccontextmanager
+import os
+from contextlib import asynccontextmanager
 
 from aiokafka import AIOKafkaProducer
 from elasticsearch import AsyncElasticsearch
@@ -43,7 +44,8 @@ async def lifespan(app: FastAPI):
         )
         await conversation_repository.ensure_index()
 
-        app.state.emotion_service_url = os.getenv('EMOTION_SERVICE_URL', 'http://localhost:8005')\n        app.state.text_repository = text_repository
+        app.state.emotion_service_url = os.getenv('EMOTION_SERVICE_URL', 'http://localhost:8005')
+        app.state.text_repository = text_repository
         app.state.conversation_repository = conversation_repository
         app.state.correction_publisher = KafkaCorrectionPublisher(
             producer, settings.kafka_correction_request_topic
