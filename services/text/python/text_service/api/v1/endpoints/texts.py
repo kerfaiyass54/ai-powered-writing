@@ -1,8 +1,10 @@
+import csv
+import io
 from datetime import datetime, timezone
 from math import ceil
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from text_service.api.dependencies import get_text_service
@@ -137,6 +139,42 @@ async def create_text(
         content=payload.content, creator_id=payload.creator_id,
     )
 
+
+
+@router.post("/import/csv/preview", response_model=dict)
+async def preview_csv_import(file: UploadFile = File(...)) -> dict:
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=415, detail="Upload a .csv file")
+    raw = await file.read(5_000_001)
+    if len(raw) > 5_000_000:
+        raise HTTPException(status_code=413, detail="CSV file must be 5 MB or smaller")
+    try:
+        decoded = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=422, detail="CSV must use UTF-8 encoding") from None
+    reader = csv.DictReader(io.StringIO(decoded, newline=""))
+    required = {"title", "description", "content", "creatorId"}
+    missing = sorted(required - set(reader.fieldnames or []))
+    if missing:
+        raise HTTPException(status_code=422, detail={"message": "CSV is missing required columns", "missingColumns": missing})
+    rows = []
+    for line_number, row in enumerate(reader, start=2):
+        if line_number > 502:
+            raise HTTPException(status_code=413, detail="CSV may contain at most 500 data rows")
+        try:
+            payload = TextCreate.model_validate({
+                "title": row.get("title"), "description": row.get("description") or None,
+                "content": row.get("content"), "creatorId": row.get("creatorId"),
+            })
+            rows.append({"lineNumber": line_number, "valid": True,
+                         "text": payload.model_dump(by_alias=True), "errors": []})
+        except Exception as exc:
+            errors = [{"field": ".".join(str(part) for part in error["loc"]), "message": error["msg"]}
+                      for error in exc.errors()] if hasattr(exc, "errors") else []
+            rows.append({"lineNumber": line_number, "valid": False, "text": None, "errors": errors})
+    valid = sum(1 for row in rows if row["valid"])
+    return {"filename": file.filename, "totalRows": len(rows), "validRows": valid,
+            "invalidRows": len(rows) - valid, "items": rows}
 
 @router.get("/{text_id}", response_model=TextEntity)
 async def get_text(
