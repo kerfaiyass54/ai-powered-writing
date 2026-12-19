@@ -2,10 +2,24 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'components',
-    loadComponent: () =>
-      import('./pages/component-showcase/component-showcase').then((m) => m.ComponentShowcase),
+    path: 'user',
+    loadComponent: () => import('./pages/user-features/user-features').then((m) => m.UserFeatures),
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./pages/user-features/user-home').then((m) => m.UserHome) },
+      { path: 'editor', loadComponent: () => import('./pages/user-features/user-editor').then((m) => m.UserEditor) },
+      { path: 'history', loadComponent: () => import('./pages/user-features/user-history').then((m) => m.UserHistory) },
+    ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'components' },
-  { path: '**', redirectTo: 'components' },
+  {
+    path: 'admin',
+    loadComponent: () => import('./pages/admin-features/admin-features').then((m) => m.AdminFeatures),
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./pages/admin-features/admin-home').then((m) => m.AdminHome) },
+      { path: 'users', loadComponent: () => import('./pages/admin-features/admin-users').then((m) => m.AdminUsers) },
+      { path: 'content', loadComponent: () => import('./pages/admin-features/admin-content').then((m) => m.AdminContent) },
+    ],
+  },
+  { path: 'components', loadComponent: () => import('./pages/component-showcase/component-showcase').then((m) => m.ComponentShowcase) },
+  { path: '', pathMatch: 'full', redirectTo: 'user' },
+  { path: '**', redirectTo: 'user' },
 ];
