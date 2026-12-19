@@ -1,6 +1,6 @@
 <main class="showcase">
   <nav class="topbar">
-    <a class="brand" routerLink="/components"><span class="brand-mark">✳</span> UI LAB</a
+    <a class="brand" routerLink="/components"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13m0-13-13 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span> UI LAB</a
     ><span class="top-note">ANGULAR COMPONENT SYSTEM</span
     ><app-navbar-user
       name="Alex Morgan"
@@ -18,7 +18,7 @@
         data visualization.
       </p>
       <div class="hero-actions">
-        <a href="#charts" class="primary-link">Explore charts <span>↘</span></a
+        <a href="#charts" class="primary-link">Explore charts <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a
         ><span class="live-pill"><i></i> Interactive preview</span>
       </div>
     </div>
@@ -43,7 +43,7 @@
           export.
         </p>
       </div>
-      <button class="refresh" type="button" (click)="refresh()">↻ Refresh chart</button>
+      <button class="refresh" type="button" (click)="refresh()"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Refresh chart</button>
     </div>
     <div class="chart-layout">
       <app-charts-types
