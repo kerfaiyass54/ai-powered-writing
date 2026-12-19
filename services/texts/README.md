@@ -22,7 +22,7 @@ The default local connection targets database `texts` on port 5432.
 | GET | `/api/texts` | List texts |
 | GET | `/api/texts?creatorId=42` | List a creator's texts |
 | GET | `/api/texts/{id}` | Fetch one text |
-| GET | `/api/texts/search?q=essay` | Search title and description |
+| GET | `/api/texts/search?q=essay` | Search title, description, and content |
 | POST | `/api/texts` | Create a text |
 | PUT | `/api/texts/{id}` | Update title, description, and content |
 | DELETE | `/api/texts/{id}` | Delete a text |
