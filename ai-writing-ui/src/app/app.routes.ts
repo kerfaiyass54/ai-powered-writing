@@ -21,6 +21,7 @@ export const routes: Routes = [
       { path: 'texts/new', loadComponent: () => import('./pages/admin-features/admin-text-create').then((m) => m.AdminTextCreate) },
       { path: 'texts/:id', loadComponent: () => import('./pages/admin-features/admin-text-detail').then((m) => m.AdminTextDetail) },
       { path: 'grammar-rules', loadComponent: () => import('./pages/admin-features/admin-grammar-rules').then((m) => m.AdminGrammarRules) },
+      { path: 'grammar-rag', loadComponent: () => import('./pages/admin-features/admin-grammar-rag').then((m) => m.AdminGrammarRag) },
     ],
   },
   { path: 'components', loadComponent: () => import('./pages/component-showcase/component-showcase').then((m) => m.ComponentShowcase) },
