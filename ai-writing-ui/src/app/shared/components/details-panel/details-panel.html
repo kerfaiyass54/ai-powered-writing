@@ -1,4 +1,4 @@
 <section class="details-card" [class.glass]="variant() === 'glass'" [class.outlined]="variant() === 'outlined'">
-  <header class="panel-heading"><div><h3>{{ title() }}</h3>@if(subtitle()){<p>{{ subtitle() }}</p>}</div>@if(collapsible()){<button class="icon-button" type="button" (click)="toggle()" [attr.aria-expanded]="expanded">{{ isExpanded ? '−' : '+' }}</button>}</header>
+  <header class="panel-heading"><div><h3>{{ title() }}</h3>@if(subtitle()){<p>{{ subtitle() }}</p>}</div>@if(collapsible()){<button class="icon-button" type="button" (click)="toggle()" [attr.aria-expanded]="isExpanded">{{ isExpanded ? '−' : '+' }}</button>}</header>
   @if(!collapsible() || isExpanded){<div class="details-scroll" [style.max-height]="maxHeight()"><dl>@for(item of items();track item.label){<div class="detail-row"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd>@if(item.hint){<small>{{ item.hint }}</small>}</div>}@empty{<p class="empty">{{ emptyText() }}</p>}</dl><ng-content /></div>}
 </section>
