@@ -36,8 +36,7 @@ class GrammarCorrectionAgent:
         raw = json.loads(response.json()["choices"][0]["message"]["content"])
         mistakes = []
         for item in raw.get("mistakes", []):
-            original = str(item.get("original", ""))
-            suggestion = str(item.get("suggestion", ""))
+            original, suggestion = str(item.get("original", "")), str(item.get("suggestion", ""))
             start, end = item.get("start"), item.get("end")
             if not original or not suggestion or not isinstance(start, int) or not isinstance(end, int):
                 continue
@@ -53,12 +52,9 @@ class GrammarCorrectionAgent:
 
     @staticmethod
     def _basic_checks(text: str) -> list[dict[str, Any]]:
-        """Small offline fallback; production-quality detection requires the configured LLM."""
-        mistakes = []
-        for match in re.finditer(r"\\b(i)\\b", text):
-            mistakes.append({
-                "original": match.group(0), "suggestion": "I",
-                "explanation": "The pronoun 'I' is always capitalized.",
-                "category": "capitalization", "start": match.start(), "end": match.end(),
-            })
-        return mistakes
+        """Limited offline fallback; full correction needs OPENAI_API_KEY."""
+        return [{
+            "original": match.group(0), "suggestion": "I",
+            "explanation": "The pronoun 'I' is always capitalized.",
+            "category": "capitalization", "start": match.start(), "end": match.end(),
+        } for match in re.finditer(r"\b(i)\b", text)]
