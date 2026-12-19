@@ -29,11 +29,23 @@ class TextService:
             raise TextNotFoundError(text_id)
         return text
 
-    async def list(self, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
-        return await self.repository.list(creator_id=creator_id, skip=skip, limit=limit)
+    async def list(
+        self, *, creator_id: str | None, date_from: str | None, date_to: str | None,
+        page: int, size: int, sort_by: str, sort_order: str,
+    ) -> tuple[list[TextEntity], int]:
+        return await self.repository.list(
+            creator_id=creator_id, date_from=date_from, date_to=date_to,
+            page=page, size=size, sort_by=sort_by, sort_order=sort_order,
+        )
 
-    async def search(self, query: str, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
-        return await self.repository.search(query, creator_id=creator_id, skip=skip, limit=limit)
+    async def search(
+        self, query: str, *, creator_id: str | None, date_from: str | None,
+        date_to: str | None, page: int, size: int, sort_by: str, sort_order: str,
+    ) -> tuple[list[TextEntity], int]:
+        return await self.repository.search(
+            query, creator_id=creator_id, date_from=date_from, date_to=date_to,
+            page=page, size=size, sort_by=sort_by, sort_order=sort_order,
+        )
 
     async def update(
         self, text_id: str, *, title: str | None, description: str | None,
