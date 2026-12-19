@@ -1,0 +1,3 @@
+import { Component, input } from '@angular/core';
+@Component({selector:'aw-scroll-list',standalone:true,template:`<section class="list-shell" [attr.aria-label]="ariaLabel() || null"><ng-content select="[awListHeader]" /><div class="list-scroll" [style.max-height]="maxHeight()" [style.overflow-y]="scroll() ? 'auto' : 'visible'" [style.overflow-x]="horizontalScroll() ? 'auto' : 'hidden'" [attr.role]="role()"><ng-content /></div><ng-content select="[awListFooter]" /></section>`,styleUrl:'./aw-scroll-list.css'})
+export class AwScrollList { readonly maxHeight=input('22rem'); readonly scroll=input(true); readonly horizontalScroll=input(false); readonly ariaLabel=input(''); readonly role=input('list'); }
