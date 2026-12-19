@@ -20,10 +20,11 @@ async def run_job(job_id: str, filename: str, data: bytes, options: RAGOptions):
         job = await service.get(job_id)
         if job and job.cancelled: raise asyncio.CancelledError()
         await service.update(job_id, status=status_value, progress=percent, current_step=step)
+    loop = asyncio.get_running_loop()
     try:
         await service.update(job_id, status="extracting", progress=10, current_step="Extracting text and metadata")
         rules, warnings, chunk_count = await asyncio.to_thread(process_document, filename, data, options,
-            lambda s, p, m: asyncio.run_coroutine_threadsafe(progress(s, p, m), asyncio.get_running_loop()).result())
+            lambda s, p, m: asyncio.run_coroutine_threadsafe(progress(s, p, m), loop).result())
         job = await service.get(job_id)
         if job and job.cancelled: raise asyncio.CancelledError()
         await service.update(job_id, status="completed", progress=100, current_step=f"Completed · {chunk_count} chunks analysed",
