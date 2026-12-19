@@ -14,6 +14,7 @@ router = APIRouter()
 
 class ConversationIndexRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid", str_strip_whitespace=True)
+    id: str | None = Field(default=None, min_length=1, max_length=128)
     text_id: str = Field(alias="textId", min_length=1, max_length=128)
     creator_id: str = Field(alias="creatorId", min_length=1, max_length=128)
     content: str = Field(min_length=1, max_length=200_000)
@@ -34,7 +35,7 @@ async def index_conversation(
 
     now = datetime.now(timezone.utc)
     conversation = ConversationEntity(
-        id=str(uuid4()), textId=payload.text_id, creatorId=payload.creator_id,
+        id=payload.id or str(uuid4()), textId=payload.text_id, creatorId=payload.creator_id,
         content=payload.content, date=payload.date or now,
         updatedAt=payload.updated_at or now,
     )
