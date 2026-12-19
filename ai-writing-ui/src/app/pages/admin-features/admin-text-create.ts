@@ -65,7 +65,7 @@ export class AdminTextCreate {
   }
   saveManual(): void {
     this.saving = true; this.error = '';
-    this.api.create({ ...this.manual, description: this.manual.description.trim() || null })
+    this.api.create({ ...this.manual, description: (this.manual.description ?? '').trim() || null })
       .pipe(finalize(() => this.saving = false))
       .subscribe({ next: text => this.router.navigate(['/admin/texts', text.id]),
         error: () => this.error = 'Text could not be saved. Check the fields and try again.' });
