@@ -37,9 +37,36 @@ export class UserHistory {
   private readonly api = inject(UserWritingApi);
   creatorId = ''; tab: 'texts' | 'drafts' = 'texts'; page = 1; size = 10;
   texts: UserText[] = []; drafts: UserDraft[] = [];
-  textTotal = 0; draftTotal = 0; textPages = 0; draftPages = 0; loading = false; error = '';\n  correctedVersions: Record<string,string> = {}; emotionResults: Record<string,EmotionAnalysisResult> = {}; analyzingTextId = '';\n  correctionResults: Record<string,GrammarCorrections> = {}; correctionMessages: Record<string,string> = {}; correctionBusyId = '';
+  textTotal = 0; draftTotal = 0; textPages = 0; draftPages = 0; loading = false; error = '';
+  correctedVersions: Record<string,string> = {}; emotionResults: Record<string,EmotionAnalysisResult> = {}; analyzingTextId = '';
+  correctionResults: Record<string,GrammarCorrections> = {}; correctionMessages: Record<string,string> = {}; correctionBusyId = '';
 
-  requestGrammar(text: UserText): void {\n    this.correctionBusyId=text.id; this.correctionMessages[text.id]='Sending grammar check request…';\n    this.api.requestCorrections(text.id).subscribe({next:()=>{this.correctionBusyId='';this.correctionMessages[text.id]='Grammar check queued. Select “Load corrections” in a moment to review the suggestions.';},error:e=>{this.correctionBusyId='';this.correctionMessages[text.id]=e?.error?.detail??'Could not request grammar corrections.';}});\n  }\n\n  loadGrammar(text: UserText): void {\n    this.correctionBusyId=text.id;\n    this.api.getCorrections(text.id).subscribe({next:r=>{this.correctionResults[text.id]=r;this.correctionBusyId='';this.correctionMessages[text.id]='Review the suggestions before applying them.';},error:e=>{this.correctionBusyId='';this.correctionMessages[text.id]=e?.error?.detail??'Corrections are not ready yet.';}});\n  }\n\n  applyCorrections(text: UserText, mistakes: Array<{start:number;end:number;suggestion:string}>): void {\n    let corrected=text.content;\n    for(const mistake of [...mistakes].sort((a,b)=>b.start-a.start)){corrected=corrected.slice(0,mistake.start)+mistake.suggestion+corrected.slice(mistake.end);}\n    this.correctedVersions[text.id]=corrected;\n    this.correctionMessages[text.id]='Suggestions applied to the editable corrected-text field. Review it before running emotion analysis.';\n  }\n\n  analyzeEmotions(text: UserText): void {\n    this.analyzingTextId = text.id; this.error = '';\n    this.api.analyzeTextEmotions(text.id, this.correctedVersions[text.id] ?? '').subscribe({\n      next: result => { this.emotionResults[text.id] = result; this.analyzingTextId = ''; },\n      error: e => { this.error = e?.error?.detail ?? 'Emotion analysis failed. Check that an active model is available.'; this.analyzingTextId = ''; },\n    });\n  }\n\n  previousPage(): void { if (this.page > 1) { this.page--; this.load(); } }
+  requestGrammar(text: UserText): void {
+    this.correctionBusyId=text.id; this.correctionMessages[text.id]='Sending grammar check request…';
+    this.api.requestCorrections(text.id).subscribe({next:()=>{this.correctionBusyId='';this.correctionMessages[text.id]='Grammar check queued. Select “Load corrections” in a moment to review the suggestions.';},error:e=>{this.correctionBusyId='';this.correctionMessages[text.id]=e?.error?.detail??'Could not request grammar corrections.';}});
+  }
+
+  loadGrammar(text: UserText): void {
+    this.correctionBusyId=text.id;
+    this.api.getCorrections(text.id).subscribe({next:r=>{this.correctionResults[text.id]=r;this.correctionBusyId='';this.correctionMessages[text.id]='Review the suggestions before applying them.';},error:e=>{this.correctionBusyId='';this.correctionMessages[text.id]=e?.error?.detail??'Corrections are not ready yet.';}});
+  }
+
+  applyCorrections(text: UserText, mistakes: Array<{start:number;end:number;suggestion:string}>): void {
+    let corrected=text.content;
+    for(const mistake of [...mistakes].sort((a,b)=>b.start-a.start)){corrected=corrected.slice(0,mistake.start)+mistake.suggestion+corrected.slice(mistake.end);}
+    this.correctedVersions[text.id]=corrected;
+    this.correctionMessages[text.id]='Suggestions applied to the editable corrected-text field. Review it before running emotion analysis.';
+  }
+
+  analyzeEmotions(text: UserText): void {
+    this.analyzingTextId = text.id; this.error = '';
+    this.api.analyzeTextEmotions(text.id, this.correctedVersions[text.id] ?? '').subscribe({
+      next: result => { this.emotionResults[text.id] = result; this.analyzingTextId = ''; },
+      error: e => { this.error = e?.error?.detail ?? 'Emotion analysis failed. Check that an active model is available.'; this.analyzingTextId = ''; },
+    });
+  }
+
+  previousPage(): void { if (this.page > 1) { this.page--; this.load(); } }
   nextPage(): void {
     const maxPages = this.tab === 'texts' ? this.textPages : this.draftPages;
     if (this.page < maxPages) { this.page++; this.load(); }
