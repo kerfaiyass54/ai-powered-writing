@@ -1,1 +1,1 @@
-<p>submit-button works!</p>
+<button class="submit-button" [class]=" 'submit-button ' + variant() + ' ' + size()" [class.wide]="fullWidth()" [disabled]="disabled() || loading()" [attr.type]="type()" (click)="activate()">@if(loading()){<span class="spinner"></span><span>{{ loadingText() }}</span>}@else{ @if(icon()){<span class="icon">{{ icon() }}</span>}<span>{{ label() }}</span> }</button>
