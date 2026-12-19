@@ -18,7 +18,6 @@ from typing import Any
 import joblib
 import numpy as np
 from fastapi import APIRouter, BackgroundTasks, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
