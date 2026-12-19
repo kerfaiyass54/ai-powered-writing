@@ -13,7 +13,7 @@ import { EmotionDataset, EmotionModel, EmotionModelsApi, TrainingJob } from '../
     @if(dataset.splits){<p class="muted">Train: {{dataset.splits['train']|number}} · Validation: {{dataset.splits['dev']|number}} · Test: {{dataset.splits['test']|number}}</p>}
     <p class="muted labels">{{dataset.labels.join(' · ')}}</p><a [href]="dataset.source" target="_blank" rel="noopener">Dataset source</a>}
    </div><button type="button" (click)="importDataset()" [disabled]="busy">{{busy?'Working…':'Import GoEmotions'}}</button></section>
-  <section class="panel"><h2>New training experiment</h2><p class="muted">Each experiment uses the same fixed GoEmotions train, validation and test splits.</p>
+  <section class="panel"><h2>New training experiment</h2><p class="muted">Experiments compare validation metrics. The untouched test split is reserved for the selected active model.</p>
    <div class="train-row"><label>Algorithm<select [(ngModel)]="algorithm"><option value="logistic_regression">TF-IDF + Logistic Regression</option><option value="linear_svm">TF-IDF + Linear SVM</option><option value="multinomial_nb">TF-IDF + Multinomial Naive Bayes</option></select></label><button type="button" (click)="startTraining()" [disabled]="busy || dataset?.status!=='ready'">Start training</button></div>
    <p class="hint">Compare candidates using validation Macro F1. Test metrics are reported separately and should not be used repeatedly to tune models.</p>@if(message){<p class="message">{{message}}</p>}</section>
   <section class="panel"><div class="section-title"><h2>Training experiments</h2><span>{{jobs.length}} jobs</span></div>
@@ -24,8 +24,8 @@ import { EmotionDataset, EmotionModel, EmotionModelsApi, TrainingJob } from '../
   <section class="panel"><div class="section-title"><h2>Model registry</h2><span>{{models.length}} candidates</span></div>
    @if(!models.length){<p class="muted">Train a model to populate the registry.</p>}
    @for(model of models;track model.id){<article class="model"><div class="model-head"><div><strong>{{model.name}}</strong><small>{{model.algorithm}} · {{model.createdAt|date:'medium'}}</small></div>
-    @if(model.status==='active'){<span class="pill ready">Active</span>}@else{<button class="secondary" type="button" (click)="activate(model)" [disabled]="busy">Activate</button>}</div>
-    <div class="metrics"><span>Validation Macro F1 <b>{{model.validationMetrics['macroF1']|number:'1.3-3'}}</b></span><span>Validation Micro F1 <b>{{model.validationMetrics['microF1']|number:'1.3-3'}}</b></span><span>Test Macro F1 <b>{{model.testMetrics['macroF1']|number:'1.3-3'}}</b></span><span>Test Micro F1 <b>{{model.testMetrics['microF1']|number:'1.3-3'}}</b></span><span>Test subset accuracy <b>{{model.testMetrics['subsetAccuracy']|number:'1.3-3'}}</b></span></div>
+    @if(model.status==='active'){<span class="pill ready">Active</span>}@else{<button class="secondary" type="button" (click)="activate(model)" [disabled]="busy">Activate</button>}@if(model.status==='active' && !finalTestModelId){<button class="secondary" type="button" (click)="evaluateTest(model)" [disabled]="busy">Run final test evaluation</button>}</div>
+    <div class="metrics"><span>Validation Macro F1 <b>{{model.validationMetrics['macroF1']|number:'1.3-3'}}</b></span><span>Validation Micro F1 <b>{{model.validationMetrics['microF1']|number:'1.3-3'}}</b></span>@if(model.testMetrics){<span>Final test Macro F1 <b>{{model.testMetrics['macroF1']|number:'1.3-3'}}</b></span><span>Final test Micro F1 <b>{{model.testMetrics['microF1']|number:'1.3-3'}}</b></span><span>Final test subset accuracy <b>{{model.testMetrics['subsetAccuracy']|number:'1.3-3'}}</b></span>}</div>
    </article>}</section>
   <p class="footnote">Emotion predictions are estimates from text, not definitive statements about a person's internal feelings. GoEmotions is English-only and reflects limitations of its Reddit source and annotation process.</p>
  </main>`,
@@ -41,7 +41,7 @@ export class AdminEmotionModels implements OnInit {
  refresh():void{
   this.api.datasets().subscribe({next:r=>this.dataset=r.items[0],error:()=>this.message='Could not load dataset status.'});
   this.api.jobs().subscribe({next:r=>this.jobs=r.items,error:()=>this.message='Could not load training jobs.'});
-  this.api.models().subscribe({next:r=>this.models=r.items,error:()=>this.message='Could not load model registry.'});
+  this.api.models().subscribe({next:r=>{this.models=r.items;this.finalTestModelId=r.finalTestModelId??'';},error:()=>this.message='Could not load model registry.'});
  }
  importDataset():void{this.busy=true;this.message='Importing the official GoEmotions files…';this.api.importGoEmotions().subscribe({next:()=>{this.busy=false;this.message='GoEmotions imported successfully.';this.refresh();},error:e=>{this.busy=false;this.message=e?.error?.detail??'Dataset import failed.';}});}
  startTraining():void{this.busy=true;this.message='Training job submitted.';this.api.train(this.algorithm).subscribe({next:()=>{this.busy=false;this.refresh();},error:e=>{this.busy=false;this.message=e?.error?.detail??'Could not start training.';}});}
