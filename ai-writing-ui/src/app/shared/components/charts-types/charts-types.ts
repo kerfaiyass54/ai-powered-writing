@@ -8,6 +8,9 @@ export class ChartsTypes {
   searchable = input(false); maxHeight = input('18rem'); emptyText = input('No chart types available.');
   selectionChange = output<string[]>(); typeSelected = output<string>();
   private selectedValues: string[] = [];
+  searchTerm = '';
+  get visibleOptions(): ChartTypeOption[] { const term=this.searchTerm.trim().toLowerCase(); return term?this.options().filter(x=>x.label.toLowerCase().includes(term)||(x.description??'').toLowerCase().includes(term)):this.options(); }
+  setSearch(event: Event): void { this.searchTerm=(event.target as HTMLInputElement).value; }
   isChosen(id:string):boolean { return this.multiple()?this.selectedValues.includes(id):this.selected()===id; }
   choose(id:string): void {
     const option=this.options().find(x=>x.id===id); if(this.disabled()||option?.disabled)return;
