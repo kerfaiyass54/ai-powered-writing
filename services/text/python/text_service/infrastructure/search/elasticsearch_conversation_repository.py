@@ -6,6 +6,8 @@ from text_service.domain.entities.conversation import ConversationEntity
 
 
 class ElasticsearchConversationRepository:
+    SORT_FIELDS = {"date": "date", "updatedAt": "updatedAt"}
+
     def __init__(self, client: AsyncElasticsearch, index: str) -> None:
         self.client = client
         self.index_name = index
@@ -33,7 +35,8 @@ class ElasticsearchConversationRepository:
 
     async def search(
         self, *, text_id: str, query: str, creator_id: str | None,
-        start: str | None, end: str | None, skip: int, limit: int,
+        start: str | None, end: str | None, page: int, size: int,
+        sort_by: str, sort_order: str,
     ) -> tuple[list[ConversationEntity], int]:
         filters: list[dict[str, Any]] = [{"term": {"textId": text_id}}]
         if creator_id:
@@ -46,13 +49,14 @@ class ElasticsearchConversationRepository:
         if date_range:
             filters.append({"range": {"date": date_range}})
         result = await self.client.search(
-            index=self.index_name, from_=skip, size=limit,
+            index=self.index_name, from_=(page - 1) * size, size=size,
+            track_total_hits=True,
             query={"bool": {
                 "filter": filters,
                 "must": [{"match": {"content": {"query": query, "operator": "and"}}}]
                     if query.strip() else [{"match_all": {}}],
             }},
-            sort=[{"date": {"order": "desc"}}],
+            sort=[{sort_by: {"order": sort_order}}, {"id": {"order": "asc"}}],
         )
         hits = result["hits"]["hits"]
         entities = [ConversationEntity.model_validate(hit["_source"]) for hit in hits]
