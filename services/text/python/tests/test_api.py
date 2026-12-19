@@ -91,9 +91,9 @@ async def test_text_http_lifecycle() -> None:
 async def test_csv_preview_extracts_text_records() -> None:
     app = create_app()
     csv_content = (
-        "title,description,content,creatorId\\n"
-        "First,Intro,The first text,creator-1\\n"
-        "Second,,The second text,creator-2\\n"
+        "title,description,content,creatorId\n"
+        "First,Intro,The first text,creator-1\n"
+        "Second,,The second text,creator-2\n"
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post(
@@ -114,7 +114,7 @@ async def test_csv_preview_reports_missing_columns() -> None:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post(
             "/api/v1/texts/import/csv/preview",
-            files={"file": ("bad.csv", b"title,content\\nTitle,Body\\n", "text/csv")},
+            files={"file": ("bad.csv", b"title,content\nTitle,Body\n", "text/csv")},
         )
     assert response.status_code == 422
     assert "missingColumns" in response.json()["detail"]
