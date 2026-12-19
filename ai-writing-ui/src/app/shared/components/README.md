@@ -15,6 +15,7 @@ import { SubmitButton, PaginatedTable } from './shared/components';
 - **CancelButton** — label, type, variant, size, icon, disabled/loading and width/shape inputs; emits `pressed` and `cancelled`.
 - **SubmitButton** — label/loading text, type, variant, size, icon and disabled/loading inputs; emits `pressed` and `submitted`.
 - **ChartsTypes** — configurable chart options, selected value, multi-select and max-height; emits selected type and selection array.
+- **ChartPreview** — Chart.js-powered canvas preview with responsive rendering, built-in controllers/elements, animation, legends, tooltips, grid toggles and PNG export. Supports bar, line, area, pie, doughnut, radar, polar area, scatter, bubble and mixed chart examples.
 - **DetailsPanel** — title/subtitle, detail rows, collapsible state, visual variant and max-height; supports projected content.
 - **DetailsUser** — user identity, avatar, status, bio and detail rows; emits profile click and supports projected content.
 - **DialogConfirm** — open state, copy, button labels, tone, busy state and backdrop behavior; emits confirm/cancel/open-state events.
