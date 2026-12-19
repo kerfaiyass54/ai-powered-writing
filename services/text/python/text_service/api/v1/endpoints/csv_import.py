@@ -28,7 +28,9 @@ async def preview_csv(
     try:
         decoded = raw.decode("utf-8-sig")
         reader = csv.DictReader(io.StringIO(decoded, newline=""))
-        headers = [header.strip() for header in (reader.fieldnames or []) if header and header.strip()]
+        if reader.fieldnames:
+            reader.fieldnames = [header.strip() if header else "" for header in reader.fieldnames]
+        headers = [header for header in (reader.fieldnames or []) if header]
         if not headers:
             raise ValueError("The CSV must contain a header row.")
         source_rows = list(reader)
