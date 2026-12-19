@@ -9,7 +9,7 @@ router = APIRouter()
 
 
 class TextCreate(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    model_config = ConfigDict(populate_by_name=True, extra="forbid", str_strip_whitespace=True)
     title: str = Field(min_length=1, max_length=180)
     description: str | None = Field(default=None, max_length=2000)
     content: str = Field(min_length=1, max_length=200_000)
@@ -17,7 +17,7 @@ class TextCreate(BaseModel):
 
 
 class TextUpdate(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    model_config = ConfigDict(populate_by_name=True, extra="forbid", str_strip_whitespace=True)
     title: str | None = Field(default=None, min_length=1, max_length=180)
     description: str | None = Field(default=None, max_length=2000)
     content: str | None = Field(default=None, min_length=1, max_length=200_000)
@@ -73,8 +73,11 @@ async def update_text(
         raise HTTPException(status_code=422, detail="At least one field must be provided")
     try:
         return await service.update(
-            text_id, title=changes.get("title"),
-            description=changes.get("description"), content=changes.get("content"),
+            text_id,
+            title=changes.get("title"),
+            description=changes.get("description"),
+            clear_description="description" in changes and changes["description"] is None,
+            content=changes.get("content"),
         )
     except TextNotFoundError:
         raise HTTPException(status_code=404, detail="Text not found") from None
