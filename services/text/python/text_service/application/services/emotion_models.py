@@ -27,7 +27,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
-DATA_DIR = Path(os.getenv("EMOTION_DATA_DIR", "/data/emotion"))
+DATA_DIR = Path(os.getenv("EMOTION_DATA_DIR", "./data/emotion"))
 DATASET_DIR = DATA_DIR / "goemotions"
 MODEL_DIR = DATA_DIR / "models"
 JOB_DIR = DATA_DIR / "jobs"
