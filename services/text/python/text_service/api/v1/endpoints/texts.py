@@ -23,6 +23,20 @@ class TextCreate(BaseModel):
             raise ValueError("must not be blank")
         return value
 
+    @field_validator("content")
+    @classmethod
+    def require_nonblank_content(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("content must not be blank")
+        return value
+
+    @field_validator("content")
+    @classmethod
+    def require_nonblank_content(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("content must not be blank")
+        return value
+
     @field_validator("description")
     @classmethod
     def normalize_description(cls, value: str | None) -> str | None:
