@@ -1,9 +1,4 @@
 import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-user-features',
-  imports: [],
-  templateUrl: './user-features.html',
-  styleUrl: './user-features.css',
-})
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+@Component({selector:'app-user-features',standalone:true,imports:[RouterLink,RouterLinkActive,RouterOutlet],templateUrl:'./user-features.html',styleUrl:'./user-features.css'})
 export class UserFeatures {}
