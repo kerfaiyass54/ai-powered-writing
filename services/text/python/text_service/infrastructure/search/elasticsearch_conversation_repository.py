@@ -32,10 +32,12 @@ class ElasticsearchConversationRepository:
         return conversation
 
     async def search(
-        self, *, text_id: str, query: str, start: str | None, end: str | None,
-        skip: int, limit: int,
+        self, *, text_id: str, query: str, creator_id: str | None,
+        start: str | None, end: str | None, skip: int, limit: int,
     ) -> tuple[list[ConversationEntity], int]:
         filters: list[dict[str, Any]] = [{"term": {"textId": text_id}}]
+        if creator_id:
+            filters.append({"term": {"creatorId": creator_id}})
         date_range: dict[str, str] = {}
         if start:
             date_range["gte"] = start
