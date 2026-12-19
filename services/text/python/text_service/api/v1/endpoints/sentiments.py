@@ -29,7 +29,7 @@ async def _get_collection(request: Request):
     return request.app.state.sentiment_collection
 
 def _entity(doc: dict) -> SentimentEntity:
-    data = dict(doc); data["id"] = str(data.pop("_id")); return SentimentEntity.model_validate(data)
+    data = dict(doc); data.pop("name_key", None); data["id"] = str(data.pop("_id")); return SentimentEntity.model_validate(data)
 
 @router.get("", response_model=dict)
 async def list_sentiments(request: Request, q: str = Query(default="", max_length=100), page: int = Query(default=1, ge=1), size: int = Query(default=10, ge=1, le=100)):
