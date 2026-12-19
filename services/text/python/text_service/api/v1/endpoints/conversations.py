@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Query, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from text_service.api.dependencies import get_conversation_repository, get_text_service
 from text_service.application.services.text_service import TextNotFoundError, TextService
@@ -13,13 +13,23 @@ router = APIRouter()
 
 
 class ConversationIndexRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
     id: str | None = Field(default=None, min_length=1, max_length=128)
     text_id: str = Field(alias="textId", min_length=1, max_length=128)
     creator_id: str = Field(alias="creatorId", min_length=1, max_length=128)
     content: str = Field(min_length=1, max_length=200_000)
     date: datetime | None = None
     updated_at: datetime | None = Field(default=None, alias="updatedAt")
+
+    @field_validator("id", "text_id", "creator_id")
+    @classmethod
+    def reject_blank_ids(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        value = value.strip()
+        if not value:
+            raise ValueError("identifier must not be blank")
+        return value
 
 
 @router.post("", response_model=ConversationEntity, status_code=status.HTTP_202_ACCEPTED)
