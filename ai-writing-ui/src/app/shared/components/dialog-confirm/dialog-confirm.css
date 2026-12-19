@@ -1,49 +1,13 @@
- .confirm-dialog {
-  width: min(calc(100% - 2rem), 27rem);
-  max-width: none;
-  margin: auto;
-  padding: 1.6rem;
-  color: var(--bs-body-color, #f8f9fa);
-  background: var(--bs-body-bg, #212529);
-  border: 1px solid var(--bs-border-color, #495057);
-  border-radius: 1rem;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
-  text-align: center;
-}
-
-.confirm-dialog::backdrop { background: rgb(10 14 22 / 68%); backdrop-filter: blur(5px); }
-.dialog-mark {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  margin: 0 auto .8rem;
-  border-radius: .85rem;
-  background: #343a40;
-  color: #c6d5ff;
-  font-size: 1.3rem;
-  font-weight: 800;
-}
-.confirm-dialog.danger .dialog-mark { color: #ff9aa8; background: #49232a; }
-.confirm-dialog.success .dialog-mark { color: #75d6ae; background: #173c30; }
-.confirm-dialog h2 { margin: .25rem 0; font-size: 1.25rem; }
-.confirm-dialog p { margin: .5rem 0 1.3rem; color: var(--bs-secondary-color, #adb5bd); line-height: 1.55; }
-.dialog-actions { display: flex; justify-content: center; gap: .7rem; }
-.dialog-actions button:disabled { opacity: .55; cursor: wait; }
-.spinner {
-  display: inline-block;
-  width: .9rem;
-  height: .9rem;
-  margin-right: .45rem;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (max-width: 420px) {
-  .confirm-dialog { padding: 1.2rem; }
-  .dialog-actions { flex-direction: column-reverse; }
-  .dialog-actions button { width: 100%; }
-}
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.confirm-dialog{width:min(calc(100% - 2rem),27rem);max-width:none;margin:auto;padding:1.6rem;color:var(--bs-body-color,#f8f9fa);background:var(--bs-body-bg,#212529);border:1px solid var(--bs-border-color,#495057);border-radius:1rem;box-shadow:0 1.5rem 4rem rgb(0 0 0 / 35%);text-align:center;opacity:0;transform:translateY(14px) scale(.97);transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),display .28s allow-discrete,overlay .28s allow-discrete}
+.confirm-dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+@starting-style{.confirm-dialog[open]{opacity:0;transform:translateY(14px) scale(.97)}}
+.confirm-dialog::backdrop{background:rgb(10 14 22 / 0%);backdrop-filter:blur(0);transition:background .28s ease,backdrop-filter .28s ease,display .28s allow-discrete,overlay .28s allow-discrete}
+.confirm-dialog[open]::backdrop{background:rgb(10 14 22 / 68%);backdrop-filter:blur(5px)}
+@starting-style{.confirm-dialog[open]::backdrop{background:rgb(10 14 22 / 0%);backdrop-filter:blur(0)}}
+.dialog-mark{display:grid;place-items:center;width:3rem;height:3rem;margin:0 auto .8rem;border-radius:.85rem;background:#343a40;color:#c6d5ff;font-size:1.3rem;font-weight:800}
+.confirm-dialog.danger .dialog-mark{color:#ff9aa8;background:#49232a}.confirm-dialog.success .dialog-mark{color:#75d6ae;background:#173c30}
+.confirm-dialog h2{margin:.25rem 0;font-size:1.25rem}.confirm-dialog p{margin:.5rem 0 1.3rem;color:var(--bs-secondary-color,#adb5bd);line-height:1.55}.dialog-actions{display:flex;justify-content:center;gap:.7rem}.dialog-actions button:disabled{opacity:.55;cursor:wait}
+.spinner{display:inline-block;width:.9rem;height:.9rem;margin-right:.45rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:420px){.confirm-dialog{padding:1.2rem}.dialog-actions{flex-direction:column-reverse}.dialog-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.confirm-dialog,.confirm-dialog::backdrop,.spinner{transition:none;animation:none}}
