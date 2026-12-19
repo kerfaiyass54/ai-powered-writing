@@ -38,13 +38,31 @@ OpenAPI docs: `http://localhost:8003/docs`.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | `/api/v1/texts` | Create |
-| GET | `/api/v1/texts` | List; optional `creatorId`, `skip`, `limit` |
-| GET | `/api/v1/texts/search?q=...` | Search title, description and content |
+| GET | `/api/v1/texts` | Paginated list with filters and sorting |
+| GET | `/api/v1/texts/search?q=...` | Paginated search title, description and content |
 | GET | `/api/v1/texts/{id}` | Retrieve |
 | PATCH | `/api/v1/texts/{id}` | Partial update |
 | DELETE | `/api/v1/texts/{id}` | Delete |
 | POST | `/api/v1/conversations` | Index a conversation for an existing text |
-| GET | `/api/v1/conversations/search?textId=...&q=...` | Search conversation history by text and optional date range |
+| GET | `/api/v1/conversations/search?textId=...&q=...` | Paginated conversation search by text, creator and date range |
+
+### List query parameters
+
+All collection/search endpoints use the same page contract:
+
+- `page`: 1-based page number (default `1`, minimum `1`).
+- `size`: page size (default `20`, maximum `100`).
+- `sortBy`: field to sort on; text list supports `date`, `title`, `creatorId`;
+  text search additionally supports `relevance`; conversation search supports
+  `date` and `updatedAt`.
+- `sortOrder`: `asc` or `desc` (default `desc`).
+- Text list/search filters: `creatorId`, `dateFrom`, `dateTo`.
+- Conversation search filters: `creatorId`, `start`, `end`, plus `textId`.
+
+Example: `GET /api/v1/texts?page=2&size=10&sortBy=title&sortOrder=asc&creatorId=user-1`.
+
+Every list/search response contains `items`, `page`, `size`, `total`, and `pages`.
+An empty result has `items: []`, `total: 0`, and `pages: 0`.
 
 Text records expose `id`, `title`, `description`, `content`, `creatorId` and `date`.
 MongoDB maintains creator/date and text-search indexes. Elasticsearch maps conversation
