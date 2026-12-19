@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     elasticsearch_conversations_index: str = "text-conversations"
     kafka_bootstrap_servers: str = "localhost:9092"
     kafka_correction_request_topic: str = "text.correction.request"
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-4o-mini"
+    openai_chat_completions_url: str = "https://api.openai.com/v1/chat/completions"
 
 
 @lru_cache
