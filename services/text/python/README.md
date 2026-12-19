@@ -33,7 +33,8 @@ OpenAPI docs: `http://localhost:8003/docs`.
 | DELETE | `/api/v1/drafts/{id}` | Delete draft |
 | GET/POST | `/api/v1/predictions` | Paginated predictions / create validated prediction |
 | GET/POST | `/api/v1/mistakes` | Paginated mistakes / create mistake |
-| POST | `/api/v1/texts/{id}/corrections` | Queue grammar correction analysis |\n| POST | `/api/v1/texts/{id}/emotion-analysis` | Analyze original or approved corrected text using the active emotion model and AI explanation |\n| GET | `/api/v1/conversations/search` | Search conversations by text, creator and dates |
+| POST | `/api/v1/texts/{id}/corrections` | Queue grammar correction analysis |
+| POST | `/api/v1/texts/{id}/emotion-analysis` | Analyze original or approved corrected text using the active emotion model and AI explanation |
 | GET | `/api/v1/conversations/search` | Search conversations by text, creator and dates |
 
 ## Sentiment catalogue and RAG
