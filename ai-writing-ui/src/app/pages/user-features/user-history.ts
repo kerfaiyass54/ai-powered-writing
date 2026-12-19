@@ -1,20 +1,62 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { UserDraft, UserPage, UserText, UserWritingApi } from '../../core/services/user-writing.api';
+
 @Component({
   standalone: true,
-  imports: [RouterLink],
+  imports: [CommonModule, FormsModule],
   template: `
     <section class="page">
       <p class="eyebrow"><span></span> YOUR PERSONAL LIBRARY</p>
-      <div class="heading-row"><div><h1>My documents</h1><p class="lead">A home for the ideas you’re shaping and the stories you’ve finished.</p></div><span class="count"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.8h8l4 4v12.4H6a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4v4h4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg> 0 documents</span></div>
-      <div class="library-shell">
-        <div class="library-tools"><span class="tool-label">ALL DOCUMENTS <i>0</i></span><span class="sort-label">Recently updated <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        <div class="empty"><div class="empty-art"><div class="book"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.8h8l4 4v12.4H6a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4v4h4M8 12h8M8 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><span class="book-spark">✦</span></div><span class="empty-kicker">A LITTLE ROOM FOR SOMETHING GREAT</span><h2>Your library is ready for its first story.</h2><p>Your saved writing projects will live here. Start a draft whenever you’re ready to fill the page.</p><a class="primary" routerLink="/user/editor"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Start writing</a></div>
-      </div>
+      <h1>My documents</h1><p class="lead">Your saved texts and drafts, together in one place.</p>
+      <section class="filter"><label>Creator ID<input [(ngModel)]="creatorId" placeholder="Enter your user ID"></label><button class="primary" type="button" (click)="page=1;load()">Load my documents</button></section>
+      @if (error) { <p class="error" role="alert">{{ error }}</p> }
+      <nav class="tabs"><button [class.active]="tab==='texts'" (click)="tab='texts';page=1;load()">Saved texts <span>{{ textTotal }}</span></button><button [class.active]="tab==='drafts'" (click)="tab='drafts';page=1;load()">Drafts <span>{{ draftTotal }}</span></button></nav>
+      <section class="library">
+        @if (!creatorId.trim()) { <div class="empty"><h2>Enter your creator ID</h2><p>Your documents are scoped to your account ID.</p></div> }
+        @else if (loading) { <div class="empty">Loading your documents…</div> }
+        @else if (tab==='texts' && !texts.length) { <div class="empty"><h2>No saved texts yet</h2><p>When you save a text directly, it will appear here.</p></div> }
+        @else if (tab==='drafts' && !drafts.length) { <div class="empty"><h2>No drafts yet</h2><p>Drafts saved from the writing studio will appear here.</p></div> }
+        @else if (tab==='texts') {
+          @for (text of texts; track text.id) { <article class="item"><strong>{{ text.title }}</strong><p>{{ text.description || text.content.slice(0, 130) }}</p><small>{{ text.date | date:'medium' }} · {{ text.id }}</small></article> }
+        } @else {
+          @for (draft of drafts; track draft.id) { <article class="item"><strong>Draft · {{ draft.date | date:'mediumDate' }}</strong><p>{{ draft.content.slice(0, 180) }}</p><small>{{ draft.date | date:'medium' }} · {{ draft.id }}</small></article> }
+        }
+        @if (creatorId.trim() && (tab==='texts' ? textPages : draftPages) > 0) {
+          <footer class="pagination"><span>Page {{ page }} of {{ tab==='texts' ? textPages : draftPages }}</span><div><button [disabled]="page===1" (click)="page--;load()">Previous</button><button [disabled]="page >= (tab==='texts' ? textPages : draftPages)" (click)="page++;load()">Next</button></div></footer>
+        }
+      </section>
     </section>
   `,
   styles: [`
-    :host{display:block}.page{animation:library-enter .55s var(--ease-out) both}.eyebrow{display:flex;align-items:center;gap:9px;margin:0;color:#745ddd;font-size:.65rem;font-weight:800;letter-spacing:.14em}.eyebrow span{width:7px;height:7px;border-radius:50%;background:#20b48e;box-shadow:0 0 0 4px #20b48e20}.heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:14px 0 25px}h1{margin:0;color:#25233a;font-size:clamp(2.1rem,4.5vw,3.15rem);letter-spacing:-.065em}.lead{margin:8px 0 0;color:#7a788d;font-size:.88rem;line-height:1.65}.count{display:flex;align-items:center;gap:7px;margin-bottom:5px;padding:8px 11px;border:1px solid #e9e7f0;border-radius:999px;color:#78768b;background:rgb(255 255 255 / 78%);font-size:.69rem;font-weight:650;white-space:nowrap}.count svg{width:15px;height:15px;color:#785fe0}.library-shell{overflow:hidden;border:1px solid #e8e7ef;border-radius:18px;background:rgb(255 255 255 / 91%);box-shadow:0 15px 45px rgb(45 38 94 / 5%)}.library-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #efedf4}.tool-label{color:#77748d;font-size:.59rem;font-weight:800;letter-spacing:.12em}.tool-label i{margin-left:5px;padding:3px 6px;border-radius:6px;color:#765fce;background:#f2efff;font-style:normal;letter-spacing:0}.sort-label{display:flex;align-items:center;gap:8px;color:#858397;font-size:.7rem}.sort-label svg{width:15px;height:15px}.empty{display:flex;min-height:390px;flex-direction:column;align-items:center;justify-content:center;padding:42px 20px;text-align:center;background:radial-gradient(ellipse at 50% 36%,#f7f5ff 0,transparent 48%),#fff}.empty-art{position:relative;display:grid;place-items:center;width:88px;height:88px;margin-bottom:22px;border:1px solid #e9e3ff;border-radius:28px;background:linear-gradient(145deg,#f4f0ff,#fff);box-shadow:0 12px 30px rgb(101 76 201 / 10%);transform:rotate(-5deg)}.book{display:grid;place-items:center;width:50px;height:56px;border:1px solid #e1d9ff;border-radius:9px;color:#785fe0;background:#fff;box-shadow:0 5px 13px rgb(75 60 146 / 9%)}.book svg{width:27px;height:27px}.book-spark{position:absolute;top:-7px;right:-8px;display:grid;place-items:center;width:23px;height:23px;border:2px solid white;border-radius:50%;color:white;background:#9d83ed;font-size:.65rem}.empty-kicker{color:#9a91c6;font-size:.55rem;font-weight:800;letter-spacing:.16em}.empty h2{max-width:420px;margin:9px 0;color:#343148;font-size:1.25rem;letter-spacing:-.04em}.empty>p{max-width:430px;margin:0;color:#848297;font-size:.79rem;line-height:1.7}.primary{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:11px 15px;border:1px solid #765ee1;border-radius:11px;color:#fff;background:linear-gradient(135deg,#8972ef,#6549d5);box-shadow:0 8px 20px rgb(105 76 211 / 22%);text-decoration:none;font-size:.77rem;font-weight:700;transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}.primary svg{width:16px;height:16px}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgb(105 76 211 / 30%)}@keyframes library-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@media(max-width:560px){.heading-row{align-items:flex-start;flex-direction:column}.count{margin:0}.empty{min-height:340px}.library-tools{padding:12px}.sort-label{font-size:.65rem}}@media(prefers-reduced-motion:reduce){.page{animation:none}.primary{transition:none}}
+    :host{display:block;color:#2d2942}.page{animation:rise .4s ease both}.eyebrow{display:flex;align-items:center;gap:8px;color:#7760d8;font-size:.6rem;font-weight:850;letter-spacing:.14em}.eyebrow span{width:7px;height:7px;border-radius:50%;background:#20b48e;box-shadow:0 0 0 4px #20b48e20}h1{margin:14px 0 6px;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.07em}.lead{margin:0 0 22px;color:#858196;font-size:.82rem}.filter{display:flex;align-items:end;gap:10px;margin-bottom:18px;padding:16px;border:1px solid #e9e7f0;border-radius:14px;background:#fff}.filter label{display:grid;flex:1;gap:6px;color:#625f75;font-size:.68rem;font-weight:750}.filter input{height:39px;padding:0 11px;border:1px solid #e5e2ed;border-radius:9px;font:inherit;font-size:.74rem}.primary{height:39px;padding:0 14px;border:0;border-radius:9px;color:white;background:linear-gradient(135deg,#8972ed,#644bd2);font:inherit;font-size:.7rem;font-weight:750;cursor:pointer}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{padding:10px 13px;border:1px solid transparent;border-radius:10px;color:#807c91;background:transparent;font:inherit;font-size:.72rem;font-weight:750;cursor:pointer}.tabs button.active{border-color:#e8e2ff;color:#634dce;background:#f3f0ff}.tabs span{margin-left:5px;padding:2px 6px;border-radius:99px;background:#fff;font-size:.6rem}.library{overflow:hidden;border:1px solid #e9e7f0;border-radius:16px;background:#fff;box-shadow:0 12px 32px #29234d08}.item{padding:16px 19px;border-top:1px solid #f0eef5}.item:first-child{border-top:0}.item strong{color:#302d44;font-size:.82rem}.item p{margin:5px 0;color:#858196;font-size:.72rem;line-height:1.5}.item small{color:#aaa5b7;font-size:.61rem}.empty{display:grid;place-items:center;min-height:180px;padding:22px;text-align:center;color:#8b879a;font-size:.75rem}.empty h2{margin:0 0 5px;color:#343148;font-size:.96rem}.empty p{margin:0}.pagination{display:flex;justify-content:space-between;padding:13px 17px;border-top:1px solid #f0eef5;color:#8b879a;font-size:.68rem}.pagination div{display:flex;gap:7px}.pagination button{padding:7px 10px;border:1px solid #e6e3ef;border-radius:8px;background:white;font:inherit;cursor:pointer}.pagination button:disabled{opacity:.4;cursor:not-allowed}.error{color:#b94f62;font-size:.73rem}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:580px){.filter{align-items:stretch;flex-direction:column}.filter button{width:100%}.tabs button{flex:1}}@media(prefers-reduced-motion:reduce){.page{animation:none}}
   `],
 })
-export class UserHistory {}
+export class UserHistory {
+  private readonly api = inject(UserWritingApi);
+  creatorId = ''; tab: 'texts' | 'drafts' = 'texts'; page = 1; size = 10;
+  texts: UserText[] = []; drafts: UserDraft[] = [];
+  textTotal = 0; draftTotal = 0; textPages = 0; draftPages = 0; loading = false; error = '';
+
+  load(): void {
+    if (!this.creatorId.trim()) return;
+    this.loading = true; this.error = '';
+    const request = this.tab === 'texts'
+      ? this.api.listTexts(this.creatorId.trim(), this.page, this.size)
+      : this.api.listDrafts(this.creatorId.trim(), this.page, this.size);
+    request.subscribe({
+      next: (result: UserPage<UserText> | UserPage<UserDraft>) => {
+        if (this.tab === 'texts') {
+          const value = result as UserPage<UserText>;
+          this.texts = value.items; this.textTotal = value.total; this.textPages = value.pages;
+        } else {
+          const value = result as UserPage<UserDraft>;
+          this.drafts = value.items; this.draftTotal = value.total; this.draftPages = value.pages;
+        }
+        this.loading = false;
+      },
+      error: () => { this.error = 'Could not load your documents. Check the creator ID and service connection.'; this.loading = false; },
+    });
+  }
+}
