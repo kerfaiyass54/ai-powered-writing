@@ -1,0 +1,17 @@
+server:
+  port: ${SERVER_PORT:8082}
+spring:
+  application:
+    name: performance-service
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://root:change-me@localhost:27017/performance?authSource=admin}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
