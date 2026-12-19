@@ -19,20 +19,28 @@ class InMemoryTextRepository:
     async def get(self, text_id: str) -> TextEntity | None:
         return self.items.get(text_id)
 
-    async def list(self, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
+    async def list(self, *, creator_id: str | None, date_from: str | None, date_to: str | None,
+                   page: int, size: int, sort_by: str, sort_order: str) -> tuple[list[TextEntity], int]:
         items = list(self.items.values())
         if creator_id:
             items = [item for item in items if item.creator_id == creator_id]
-        return items[skip : skip + limit]
+        items.sort(key=lambda item: getattr(item, "title" if sort_by == "title" else "date"),
+                   reverse=sort_order == "desc")
+        total = len(items)
+        start = (page - 1) * size
+        return items[start:start + size], total
 
-    async def search(self, query: str, *, creator_id: str | None, skip: int, limit: int) -> list[TextEntity]:
+    async def search(self, query: str, *, creator_id: str | None, date_from: str | None, date_to: str | None,
+                     page: int, size: int, sort_by: str, sort_order: str) -> tuple[list[TextEntity], int]:
         items = [
             item for item in self.items.values()
             if query.casefold() in (item.title + " " + item.content).casefold()
         ]
         if creator_id:
             items = [item for item in items if item.creator_id == creator_id]
-        return items[skip : skip + limit]
+        total = len(items)
+        start = (page - 1) * size
+        return items[start:start + size], total
 
     async def update(self, text: TextEntity) -> TextEntity | None:
         if text.id not in self.items:
@@ -76,6 +84,10 @@ async def test_list_filters_by_creator_and_paginates() -> None:
             title=f"Text {index}", description=None, content="Content",
             creator_id="creator-a" if index < 2 else "creator-b",
         )
-    results = await service.list(creator_id="creator-a", skip=1, limit=1)
+    results, total = await service.list(
+        creator_id="creator-a", date_from=None, date_to=None,
+        page=2, size=1, sort_by="title", sort_order="asc",
+    )
+    assert total == 2
     assert len(results) == 1
     assert results[0].creator_id == "creator-a"
