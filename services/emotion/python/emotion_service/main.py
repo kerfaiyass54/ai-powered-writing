@@ -331,3 +331,61 @@ def predict(payload: PredictRequest) -> dict[str, Any]:
         "multiLabel": True, "threshold": payload.threshold,
         "notice": "Emotion labels are model estimates, not definitive statements about a person's feelings.",
     }
+
+
+class AnalyzeRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+    threshold: float = Field(default=0.35, ge=0.05, le=0.95)
+
+
+@app.post("/api/v1/analyze")
+def analyze(payload: AnalyzeRequest) -> dict[str, Any]:
+    """Combine the active ML model's multi-label scores with an optional LLM explanation."""
+    prediction = predict(PredictRequest(text=payload.text, threshold=payload.threshold))
+    key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not key:
+        labels = ", ".join(item["emotion"] for item in prediction["predictions"]) or "no clear emotion"
+        return {
+            **prediction,
+            "agentUsed": False,
+            "agentConclusion": f"The model detected these possible expressed emotions: {labels}. Treat these as text-based estimates, not facts about the writer.",
+        }
+
+    model_name = os.getenv("EMOTION_AGENT_MODEL", "gpt-4o-mini")
+    base_url = os.getenv("EMOTION_AGENT_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    prompt = {
+        "text": payload.text[:8000],
+        "modelPredictions": prediction["predictions"],
+        "instruction": (
+            "Explain the model's emotion predictions in 2-4 sentences. Describe only what the text "
+            "communicates; do not claim to know the writer's actual internal feelings. Do not change "
+            "or add emotion labels. Mention ambiguity when appropriate. Return plain text only."
+        ),
+    }
+    request = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=json.dumps({
+            "model": model_name,
+            "temperature": 0.2,
+            "messages": [
+                {"role": "system", "content": "You are a careful text-emotion analysis assistant. The classifier is the source of emotion labels; you explain its output without overstating certainty."},
+                {"role": "user", "content": json.dumps(prompt)},
+            ],
+        }).encode("utf-8"),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        conclusion = result["choices"][0]["message"]["content"].strip()
+        if not conclusion:
+            raise ValueError("The explanation model returned an empty response.")
+        return {**prediction, "agentUsed": True, "agentConclusion": conclusion}
+    except Exception:
+        labels = ", ".join(item["emotion"] for item in prediction["predictions"]) or "no clear emotion"
+        return {
+            **prediction,
+            "agentUsed": False,
+            "agentConclusion": f"The model detected these possible expressed emotions: {labels}. The AI explanation was unavailable, so this is a basic model summary.",
+        }
