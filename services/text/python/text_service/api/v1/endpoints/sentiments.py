@@ -73,7 +73,7 @@ async def delete_sentiment(sentiment_id: str, request: Request):
     if not result.deleted_count: raise HTTPException(404, "Sentiment not found")
 
 @router.post("/suggest", response_model=dict)
-async def suggest_sentiments(request: Request, file: UploadFile = File(...), guidance: str = Form(default="")):
+async def suggest_sentiments(request: Request, file: UploadFile | None = File(default=None), guidance: str = Form(default=""), example: str = Form(default="")):
     name = (file.filename or "").lower()
     if not name.endswith((".txt", ".md", ".csv")): raise HTTPException(415, "Upload a TXT, Markdown or CSV document")
     raw = await file.read(1_000_001)
@@ -109,4 +109,4 @@ async def suggest_sentiments(request: Request, file: UploadFile = File(...), gui
     existing = await (await _get_collection(request)).find({}, {"name":1}).to_list(length=1000)
     known = {x["name"].casefold() for x in existing}
     for item in suggestions: item["alreadyExists"] = item["name"].casefold() in known
-    return {"filename": file.filename, "retrievedPassages": len(ranked), "suggestions": suggestions, "requiresAdminApproval": True}
+    return {"filename": filename, "retrievedPassages": len(ranked), "suggestions": suggestions, "requiresAdminApproval": True}
