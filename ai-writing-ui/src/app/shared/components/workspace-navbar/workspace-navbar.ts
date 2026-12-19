@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 type WorkspaceMode = 'user' | 'admin';
-type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content' | 'texts';
+type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content' | 'texts' | 'rules';
 
 interface WorkspaceLink {
   label: string;
