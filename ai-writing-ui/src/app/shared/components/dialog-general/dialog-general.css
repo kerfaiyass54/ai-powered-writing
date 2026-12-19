@@ -1,72 +1,12 @@
-.dialog {
-  width: min(100% - 2rem, 38rem);
-  max-width: none;
-  max-height: min(90vh, 52rem);
-  margin: auto;
-  padding: 0;
-  overflow: auto;
-  color: var(--bs-body-color, #f8f9fa);
-  background: var(--bs-body-bg, #212529);
-  border: 1px solid var(--bs-border-color, #495057);
-  border-radius: 1rem;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
-}
-
-.dialog::backdrop {
-  background: rgb(10 14 22 / 68%);
-  backdrop-filter: blur(5px);
-}
-
-.dialog-sm { width: min(100% - 2rem, 26rem); }
-.dialog-lg { width: min(100% - 2rem, 52rem); }
-.dialog-xl { width: min(100% - 2rem, 70rem); }
-.dialog-full {
-  width: calc(100% - 2rem);
-  height: calc(100% - 2rem);
-  max-height: none;
-}
-
-.dialog-header,
-.dialog-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-}
-
-.dialog-header { border-bottom: 1px solid var(--bs-border-color, #495057); }
-.dialog-footer { justify-content: flex-end; border-top: 1px solid var(--bs-border-color, #495057); }
-.dialog-title { margin: 0; font-size: 1.2rem; font-weight: 650; }
-.dialog-subtitle { margin: .35rem 0 0; color: var(--bs-secondary-color, #adb5bd); }
-.dialog-body { padding: 1.25rem; }
-
-.btn-solid {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.5rem;
-  padding: .55rem 1rem;
-  border: 1px solid transparent;
-  border-radius: .5rem;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.theme-primary { color: #fff; background: var(--bs-primary, #0d6efd); }
-.theme-secondary { color: var(--bs-body-color, #f8f9fa); background: var(--bs-secondary-bg, #495057); }
-.btn-solid:focus-visible { outline: 3px solid var(--bs-focus-ring-color, rgb(13 110 253 / 25%)); outline-offset: 2px; }
-
-@media (max-width: 560px) {
-  .dialog { width: calc(100% - 1rem); max-height: 94vh; }
-  .dialog-header, .dialog-body, .dialog-footer { padding: 1rem; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dialog[open] { animation: dialog-enter .18s ease-out; }
-  @keyframes dialog-enter {
-    from { opacity: 0; transform: translateY(.5rem) scale(.98); }
-    to { opacity: 1; transform: none; }
-  }
-}
+.dialog{width:min(100% - 2rem,38rem);max-width:none;max-height:min(90vh,52rem);margin:auto;padding:0;overflow:auto;color:var(--bs-body-color,#f8f9fa);background:var(--bs-body-bg,#212529);border:1px solid var(--bs-border-color,#495057);border-radius:1rem;box-shadow:0 1.5rem 4rem rgb(0 0 0 / 35%);opacity:0;transform:translateY(14px) scale(.97);transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),display .28s allow-discrete,overlay .28s allow-discrete}
+.dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+@starting-style{.dialog[open]{opacity:0;transform:translateY(14px) scale(.97)}}
+.dialog::backdrop{background:rgb(10 14 22 / 0%);backdrop-filter:blur(0);transition:background .28s ease,backdrop-filter .28s ease,display .28s allow-discrete,overlay .28s allow-discrete}
+.dialog[open]::backdrop{background:rgb(10 14 22 / 68%);backdrop-filter:blur(5px)}
+@starting-style{.dialog[open]::backdrop{background:rgb(10 14 22 / 0%);backdrop-filter:blur(0)}}
+.dialog-sm{width:min(100% - 2rem,26rem)}.dialog-lg{width:min(100% - 2rem,52rem)}.dialog-xl{width:min(100% - 2rem,70rem)}.dialog-full{width:calc(100% - 2rem);height:calc(100% - 2rem);max-height:none}
+.dialog-header,.dialog-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem}
+.dialog-header{border-bottom:1px solid var(--bs-border-color,#495057)}.dialog-footer{justify-content:flex-end;border-top:1px solid var(--bs-border-color,#495057)}
+.dialog-title{margin:0;font-size:1.2rem;font-weight:650}.dialog-subtitle{margin:.35rem 0 0;color:var(--bs-secondary-color,#adb5bd)}.dialog-body{padding:1.25rem}.dialog-body>:last-child{margin-bottom:0}
+@media(max-width:560px){.dialog{width:calc(100% - 1rem);max-height:94vh}.dialog-header,.dialog-body,.dialog-footer{padding:1rem}.dialog-footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.dialog,.dialog::backdrop{transition:none}}
