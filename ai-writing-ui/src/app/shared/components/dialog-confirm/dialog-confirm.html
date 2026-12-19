@@ -9,17 +9,26 @@
   (cancel)="onCancel($event)"
   (close)="onNativeClose()"
 >
-  <span class="dialog-mark">{{ tone() === 'danger' ? '!' : tone() === 'success' ? '✓' : '?' }}</span>
+  <span class="dialog-mark">{{
+    tone() === 'danger' ? '!' : tone() === 'success' ? '✓' : '?'
+  }}</span>
   <h2 id="confirm-dialog-title">{{ title() }}</h2>
   <p>{{ message() }}</p>
   <div class="dialog-actions">
     @if (showCancel()) {
-      <button type="button" class="btn-solid theme-secondary" [disabled]="busy()" (click)="cancel()">
+      <button
+        type="button"
+        class="btn-solid theme-secondary"
+        [disabled]="busy()"
+        (click)="cancel()"
+      >
         {{ cancelText() }}
       </button>
     }
     <button type="button" class="btn-solid theme-primary" [disabled]="busy()" (click)="confirm()">
-      @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
+      @if (busy()) {
+        <span class="spinner" aria-hidden="true"></span>
+      }
       {{ confirmText() }}
     </button>
   </div>

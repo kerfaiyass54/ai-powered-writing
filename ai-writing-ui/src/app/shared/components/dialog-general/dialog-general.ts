@@ -3,7 +3,7 @@ import { Component, ElementRef, effect, input, output, viewChild } from '@angula
 @Component({
   selector: 'app-dialog-general',
   templateUrl: './dialog-general.html',
-  styleUrl: './dialog-general.css'
+  styleUrl: './dialog-general.css',
 })
 export class DialogGeneral {
   readonly dialogElement = viewChild.required<ElementRef<HTMLDialogElement>>('dialogElement');

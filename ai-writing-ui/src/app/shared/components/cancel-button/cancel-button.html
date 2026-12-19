@@ -1,4 +1,17 @@
-<button class="action-button cancel-button" [class]="'action-button cancel-button ' + variant() + ' ' + size()" [class.wide]="fullWidth()" [class.square]="!rounded()" [disabled]="disabled() || loading()" [attr.type]="type()" [attr.aria-label]="ariaLabel() || label()" (click)="activate()">
-  @if (loading()) { <span class="spinner" aria-hidden="true"></span> } @else if (icon()) { <span class="icon" aria-hidden="true">{{ icon() }}</span> }
+<button
+  class="action-button cancel-button"
+  [class]="'action-button cancel-button ' + variant() + ' ' + size()"
+  [class.wide]="fullWidth()"
+  [class.square]="!rounded()"
+  [disabled]="disabled() || loading()"
+  [attr.type]="type()"
+  [attr.aria-label]="ariaLabel() || label()"
+  (click)="activate()"
+>
+  @if (loading()) {
+    <span class="spinner" aria-hidden="true"></span>
+  } @else if (icon()) {
+    <span class="icon" aria-hidden="true">{{ icon() }}</span>
+  }
   <span>{{ label() }}</span>
 </button>

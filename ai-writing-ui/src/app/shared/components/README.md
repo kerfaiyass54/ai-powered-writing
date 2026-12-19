@@ -32,8 +32,12 @@ Bootstrap 5.3.3 styles are loaded from jsDelivr in `src/index.html`. The dialogs
 Example trigger:
 
 ```html
-<button type="button" class="btn-solid theme-primary"
-        data-bs-toggle="dialog" data-bs-target="#exampleDialogDark">
+<button
+  type="button"
+  class="btn-solid theme-primary"
+  data-bs-toggle="dialog"
+  data-bs-target="#exampleDialogDark"
+>
   Open dark dialog
 </button>
 ```

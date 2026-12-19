@@ -1,1 +1,24 @@
-<div class="loading-wrap" [class.overlay]="overlay()" [class]=" 'loading-wrap ' + size()"><div class="loader" [class]=" 'loader ' + variant()" role="status" aria-live="polite">@if(variant()==='spinner'){<span class="spinner"></span>}@else if(variant()==='dots'){<i></i><i></i><i></i>}@else if(variant()==='bars'){<i></i><i></i><i></i><i></i>}@else{<span class="pulse"></span>}</div><strong>{{ label() }}</strong>@if(description()){<p>{{ description() }}</p>}@if(showProgress() && progress() !== null){<div class="progress-track"><span [style.width.%]="progress()"></span></div><small>{{ progress() }}%</small>}@if(cancelable()){<button type="button" class="cancel-link" (click)="cancel()">Cancel</button>}</div>
+<div class="loading-wrap" [class.overlay]="overlay()" [class]="'loading-wrap ' + size()">
+  <div class="loader" [class]="'loader ' + variant()" role="status" aria-live="polite">
+    @if (variant() === 'spinner') {
+      <span class="spinner"></span>
+    } @else if (variant() === 'dots') {
+      <i></i><i></i><i></i>
+    } @else if (variant() === 'bars') {
+      <i></i><i></i><i></i><i></i>
+    } @else {
+      <span class="pulse"></span>
+    }
+  </div>
+  <strong>{{ label() }}</strong>
+  @if (description()) {
+    <p>{{ description() }}</p>
+  }
+  @if (showProgress() && progress() !== null) {
+    <div class="progress-track"><span [style.width.%]="progress()"></span></div>
+    <small>{{ progress() }}%</small>
+  }
+  @if (cancelable()) {
+    <button type="button" class="cancel-link" (click)="cancel()">Cancel</button>
+  }
+</div>

@@ -1,1 +1,35 @@
-<div class="user-menu" [class.compact]="compact()"><button type="button" class="user-trigger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen"><span class="avatar">@if(avatarUrl()){<img [src]="avatarUrl()" [alt]="name() + ' avatar'">}@else{{{ name().slice(0,1).toUpperCase() }}}</span><span class="user-copy"><strong>{{ name() }}</strong>@if(showEmail()){<small>{{ email() }}</small>}</span><span class="chevron">⌄</span></button>@if(menuOpen){<div class="menu-popover">@if(role()){<div class="menu-role">{{ role() }}</div>}@for(item of menuItems();track item.id){<button type="button" class="menu-item" [class.danger]="item.danger" [disabled]="item.disabled" (click)="choose(item)"><span>{{ item.icon }}</span>{{ item.label }}</button>}</div>}</div>
+<div class="user-menu" [class.compact]="compact()">
+  <button type="button" class="user-trigger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen">
+    <span class="avatar">
+      @if (avatarUrl()) {
+        <img [src]="avatarUrl()" [alt]="name() + ' avatar'" />
+      } @else {
+        {{ name().slice(0, 1).toUpperCase() }}
+      }</span
+    ><span class="user-copy"
+      ><strong>{{ name() }}</strong>
+      @if (showEmail()) {
+        <small>{{ email() }}</small>
+      }</span
+    ><span class="chevron">⌄</span>
+  </button>
+  @if (menuOpen) {
+    <div class="menu-popover">
+      @if (role()) {
+        <div class="menu-role">{{ role() }}</div>
+      }
+      @for (item of menuItems(); track item.id) {
+        <button
+          type="button"
+          class="menu-item"
+          [class.danger]="item.danger"
+          [disabled]="item.disabled"
+          (click)="choose(item)"
+        >
+          <span>{{ item.icon }}</span
+          >{{ item.label }}
+        </button>
+      }
+    </div>
+  }
+</div>

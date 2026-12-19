@@ -3,7 +3,7 @@ import { Component, ElementRef, effect, input, output, viewChild } from '@angula
 @Component({
   selector: 'app-dialog-confirm',
   templateUrl: './dialog-confirm.html',
-  styleUrl: './dialog-confirm.css'
+  styleUrl: './dialog-confirm.css',
 })
 export class DialogConfirm {
   readonly dialogElement = viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
