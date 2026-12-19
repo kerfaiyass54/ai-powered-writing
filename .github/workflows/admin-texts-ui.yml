@@ -1,0 +1,28 @@
+name: Admin Texts UI
+
+on:
+  pull_request:
+    paths:
+      - "ai-writing-ui/**"
+      - ".github/workflows/admin-texts-ui.yml"
+  push:
+    branches: [main, feat/admin-texts-workspace]
+    paths:
+      - "ai-writing-ui/**"
+      - ".github/workflows/admin-texts-ui.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-writing-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ai-writing-ui/package-lock.json
+      - run: npm ci
+      - run: npm run build
