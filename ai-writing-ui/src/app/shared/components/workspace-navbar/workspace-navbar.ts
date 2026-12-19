@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 type WorkspaceMode = 'user' | 'admin';
-type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content' | 'rules';
+type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content' | 'texts';
 
 interface WorkspaceLink {
   label: string;
@@ -27,6 +27,7 @@ export class WorkspaceNavbar {
           { label: 'Overview', route: '/admin', icon: 'overview', exact: true },
           { label: 'Users', route: '/admin/users', icon: 'users' },
           { label: 'Content', route: '/admin/content', icon: 'content' },
+          { label: 'Texts', route: '/admin/texts', icon: 'texts' },
           { label: 'Grammar rules', route: '/admin/grammar-rules', icon: 'rules' },
         ]
       : [
