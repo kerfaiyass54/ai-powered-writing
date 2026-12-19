@@ -22,6 +22,6 @@ export class AdminSentiments implements OnInit {
  save(){this.saving='form';const req=this.editing?this.api.update(this.editing.id,this.form):this.api.create(this.form);req.pipe(finalize(()=>this.saving='')).subscribe({next:()=>{this.dialog=false;this.load();},error:e=>this.error=e.error?.detail||'Could not save sentiment.'});}
  remove(item:Sentiment){if(!confirm('Delete sentiment “'+item.name+'”?'))return;this.api.delete(item.id).subscribe({next:()=>this.load(),error:e=>this.error=e.error?.detail||'Could not delete sentiment.'});}
  choose(e:Event){this.file=(e.target as HTMLInputElement).files?.[0]??null;this.suggestions=[];}
- analyze(){if(!this.file)return;this.analyzing=true;this.error='';this.api.suggest(this.file,this.guidance,this.example).pipe(finalize(()=>this.analyzing=false)).subscribe({next:r=>{this.suggestions=r.suggestions;this.retrieved=r.retrievedPassages;},error:e=>this.error=e.error?.detail||'Document analysis failed.'});}
+ analyze(){if(!this.file&&!this.example.trim())return;this.analyzing=true;this.error='';this.api.suggest(this.file,this.guidance,this.example).pipe(finalize(()=>this.analyzing=false)).subscribe({next:r=>{this.suggestions=r.suggestions;this.retrieved=r.retrievedPassages;},error:e=>this.error=e.error?.detail||'Document analysis failed.'});}
  approve(s:SentimentSuggestion){this.saving=s.name;this.api.create({name:s.name,description:s.description}).pipe(finalize(()=>this.saving='')).subscribe({next:()=>{s.alreadyExists=true;this.load();},error:e=>this.error=e.error?.detail||'Could not add suggested sentiment.'});}
 }
