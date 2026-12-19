@@ -1,6 +1,6 @@
 <div class="user-menu" [class.compact]="compact()">
  <button type="button" class="user-trigger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" [attr.aria-label]="'User menu for '+name()">
-  <span class="avatar">@if(avatarUrl()){<img [src]="avatarUrl()" [alt]="name()+' avatar'"/>}@else{{{name().slice(0,1).toUpperCase()}}}</span>
+  <span class="avatar">@if(avatarUrl()){<img [src]="avatarUrl()" [alt]="name()+' avatar'"/>}@else { {{ name().slice(0,1).toUpperCase() }} }</span>
   <span class="user-copy"><strong>{{name()}}</strong>@if(showEmail()){<small>{{email()}}</small>}</span>
   <span class="user-meta">@if(role()){<small class="role-badge">{{role()}}</small>}<span class="status-indicator" [class]=" 'status-indicator '+status()" [attr.aria-label]="status()"></span></span>
   <svg class="chevron" [class.rotated]="menuOpen" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
