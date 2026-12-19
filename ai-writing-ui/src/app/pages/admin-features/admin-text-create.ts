@@ -41,7 +41,9 @@ export class AdminTextCreate {
   selected = new Set<number>();
   manual: TextInput = { title: '', description: '', content: '', creatorId: 'admin' };
   get validRows(): CsvPreviewItem[] { return this.previewData?.items.filter(row => row.valid) ?? []; }
-  get selectedCount(): number { return this.selected.size; }\n  formatAttributes(attributes: Record<string, unknown>): string { return Object.entries(attributes).map(([key, value]) => key + ': ' + String(value)).join(' · '); }
+  get selectedCount(): number { return this.selected.size; }
+  hasAttributes(attributes: Record<string, unknown>): boolean { return Object.keys(attributes).length > 0; }
+  formatAttributes(attributes: Record<string, unknown>): string { return Object.entries(attributes).map(([key, value]) => key + ': ' + String(value)).join(' · '); }
   onFile(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.file = input.files?.[0] ?? null; this.previewData = null; this.selected.clear(); this.error = '';
