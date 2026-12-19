@@ -6,7 +6,7 @@ on:
       - "services/text/**"
       - ".github/workflows/text-service.yml"
   push:
-    branches: [main, feat/text-fastapi-domain]
+    branches: [main, feat/text-fastapi-domain, feat/text-service-cors]
     paths:
       - "services/text/**"
       - ".github/workflows/text-service.yml"
