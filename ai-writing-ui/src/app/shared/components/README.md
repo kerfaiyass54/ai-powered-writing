@@ -21,7 +21,7 @@ import { SubmitButton, PaginatedTable } from './shared/components';
 - **DialogConfirm** — native modal dialog with open state, copy, button labels, tone, busy state and backdrop behavior; emits confirm/cancel/open-state events.
 - **DialogGeneral** — native modal dialog with open state, configurable ID, title/subtitle, responsive size and close behavior; supports projected body and `[dialog-actions]` content.
 - **LoadingMovement** — spinner/dots/bars/pulse variants, size, progress, overlay and cancel affordance.
-- **NavbarUser** — user identity, avatar, role, status and configurable menu actions; emits selected menu item IDs.
+- **NavbarUser** — user identity, avatar, role badge, online/away/offline indicator, accessible menu trigger and configurable SVG-icon menu actions; emits selected menu item IDs.
 - **PaginatedTable** — columns, rows, page state, loading, row selection and max-height; emits page, sort, row and selection events. Pagination and sorting are controlled by the parent.
 - **Progress** — value/max, label, size, variant, striped and indeterminate modes.
 
@@ -41,6 +41,10 @@ Example trigger:
   Open dark dialog
 </button>
 ```
+
+## Motion and interaction
+
+Shared components use short entrance, reveal, hover, press, progress and loading animations to make state changes easier to follow. Motion respects the operating system's `prefers-reduced-motion` setting; decorative movement is disabled when reduced motion is requested.
 
 ## Lists and responsiveness
 

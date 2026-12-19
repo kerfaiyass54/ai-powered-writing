@@ -1,35 +1,17 @@
 <div class="user-menu" [class.compact]="compact()">
-  <button type="button" class="user-trigger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen">
-    <span class="avatar">
-      @if (avatarUrl()) {
-        <img [src]="avatarUrl()" [alt]="name() + ' avatar'" />
-      } @else {
-        {{ name().slice(0, 1).toUpperCase() }}
-      }</span
-    ><span class="user-copy"
-      ><strong>{{ name() }}</strong>
-      @if (showEmail()) {
-        <small>{{ email() }}</small>
-      }</span
-    ><span class="chevron">⌄</span>
-  </button>
-  @if (menuOpen) {
-    <div class="menu-popover">
-      @if (role()) {
-        <div class="menu-role">{{ role() }}</div>
-      }
-      @for (item of menuItems(); track item.id) {
-        <button
-          type="button"
-          class="menu-item"
-          [class.danger]="item.danger"
-          [disabled]="item.disabled"
-          (click)="choose(item)"
-        >
-          <span>{{ item.icon }}</span
-          >{{ item.label }}
-        </button>
-      }
-    </div>
-  }
+ <button type="button" class="user-trigger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" [attr.aria-label]="'User menu for '+name()">
+  <span class="avatar">@if(avatarUrl()){<img [src]="avatarUrl()" [alt]="name()+' avatar'"/>}@else { {{ name().slice(0,1).toUpperCase() }} }</span>
+  <span class="user-copy"><strong>{{name()}}</strong>@if(showEmail()){<small>{{email()}}</small>}</span>
+  <span class="user-meta">@if(role()){<small class="role-badge">{{role()}}</small>}<span class="status-indicator" [class]=" 'status-indicator '+status()" [attr.aria-label]="status()"></span></span>
+  <svg class="chevron" [class.rotated]="menuOpen" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+ </button>
+ @if(menuOpen){<div class="menu-popover" role="menu">
+  <div class="menu-profile"><span class="menu-avatar">{{name().slice(0,1).toUpperCase()}}</span><span><strong>{{name()}}</strong><small>{{email()}}</small></span></div>
+  @if(role()){<div class="menu-role">{{role()}}</div>}
+  @for(item of menuItems();track item.id){<button type="button" class="menu-item" role="menuitem" [class.danger]="item.danger" [disabled]="item.disabled" (click)="choose(item)">
+   <span class="menu-icon" aria-hidden="true">
+    @switch(item.icon){@case('user'){<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>}@case('settings'){<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2H9v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h6v2l2 1 2-1 2 4-2 1z"/></svg>}@case('logout'){<svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9"/></svg>}@default{<span>{{item.icon || '•'}}</span>}}</span>
+   <span>{{item.label}}</span><span class="item-arrow" aria-hidden="true">›</span>
+  </button>}
+ </div>}
 </div>
