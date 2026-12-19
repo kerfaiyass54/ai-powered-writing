@@ -15,7 +15,7 @@ import { EmotionDataset, EmotionModel, EmotionModelsApi, TrainingJob } from '../
    </div><button type="button" (click)="importDataset()" [disabled]="busy">{{busy?'Working…':'Import GoEmotions'}}</button></section>
   <section class="panel"><h2>New training experiment</h2><p class="muted">Experiments compare validation metrics. The untouched test split is reserved for the selected active model.</p>
    <div class="train-row"><label>Algorithm<select [(ngModel)]="algorithm"><option value="logistic_regression">TF-IDF + Logistic Regression</option><option value="linear_svm">TF-IDF + Linear SVM</option><option value="multinomial_nb">TF-IDF + Multinomial Naive Bayes</option></select></label><button type="button" (click)="startTraining()" [disabled]="busy || dataset?.status!=='ready'">Start training</button></div>
-   <p class="hint">Compare candidates using validation Macro F1. Test metrics are reported separately and should not be used repeatedly to tune models.</p>@if(message){<p class="message">{{message}}</p>}</section>
+   <p class="hint">Compare candidates using validation Macro F1. The untouched test split is reserved for one final evaluation of the active model.</p>@if(message){<p class="message">{{message}}</p>}</section>
   <section class="panel"><div class="section-title"><h2>Training experiments</h2><span>{{jobs.length}} jobs</span></div>
    @if(!jobs.length){<p class="muted">No training jobs yet.</p>}
    @for(job of jobs;track job.id){<article class="row"><div><strong>{{job.algorithm}}</strong><small>{{job.createdAt|date:'medium'}}</small></div><span class="pill" [class.ready]="job.status==='completed'" [class.failed]="job.status==='failed'">{{job.status}}</span>
