@@ -1,5 +1,6 @@
 export { CancelButton } from './cancel-button/cancel-button';
 export { ChartsTypes } from './charts-types/charts-types';
+export { ChartPreview } from './chart-preview/chart-preview';
 export type { ChartTypeOption } from './charts-types/charts-types';
 export { DetailsPanel } from './details-panel/details-panel';
 export type { DetailItem } from './details-panel/details-panel';
