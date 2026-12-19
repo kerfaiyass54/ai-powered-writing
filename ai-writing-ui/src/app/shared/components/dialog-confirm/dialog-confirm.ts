@@ -6,7 +6,7 @@ import { Component, ElementRef, effect, input, output, viewChild } from '@angula
   styleUrl: './dialog-confirm.css'
 })
 export class DialogConfirm {
-  readonly dialogElement = viewChild.required<ElementRef<HTMLDialogElement>>('dialogElement');
+  readonly dialogElement = viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
   open = input(false);
   title = input('Are you sure?');
   message = input('This action cannot be undone.');
@@ -23,7 +23,8 @@ export class DialogConfirm {
 
   constructor() {
     effect(() => {
-      const dialog = this.dialogElement().nativeElement;
+      const dialog = this.dialogElement()?.nativeElement;
+      if (!dialog) return;
       if (this.open() && !dialog.open) dialog.showModal();
       if (!this.open() && dialog.open) dialog.close();
     });
