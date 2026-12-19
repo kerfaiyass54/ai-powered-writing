@@ -7,6 +7,11 @@ export class ChartsTypes {
   selected = input<string | null>(null); disabled = input(false); multiple = input(false);
   searchable = input(false); maxHeight = input('18rem'); emptyText = input('No chart types available.');
   selectionChange = output<string[]>(); typeSelected = output<string>();
-  choose(id:string): void { const option=this.options().find(x=>x.id===id); if(this.disabled()||option?.disabled)return; const next=this.multiple()? (this.selectedValues.includes(id)?this.selectedValues.filter(x=>x!==id):[...this.selectedValues,id]):[id]; this.selectedValues=next; this.selectionChange.emit(next); this.typeSelected.emit(id); }
   private selectedValues: string[] = [];
+  isChosen(id:string):boolean { return this.multiple()?this.selectedValues.includes(id):this.selected()===id; }
+  choose(id:string): void {
+    const option=this.options().find(x=>x.id===id); if(this.disabled()||option?.disabled)return;
+    const next=this.multiple()?(this.selectedValues.includes(id)?this.selectedValues.filter(x=>x!==id):[...this.selectedValues,id]):[id];
+    this.selectedValues=next; this.selectionChange.emit(next); this.typeSelected.emit(id);
+  }
 }
