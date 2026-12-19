@@ -10,11 +10,15 @@ export class ChartPreview implements AfterViewInit, OnDestroy {
   showGrid = input(true);
   animated = input(true);
   refreshKey = input(0);
+  /** Optional native Chart.js data/options/plugins for complete customization. */
+  chartData = input<any | null>(null);
+  chartOptions = input<Record<string, any>>({});
+  plugins = input<any[]>([]);
   private chart?: Chart;
 
   constructor() {
     effect(() => {
-      this.type(); this.showLegend(); this.showGrid(); this.animated(); this.refreshKey();
+      this.type(); this.showLegend(); this.showGrid(); this.animated(); this.refreshKey(); this.chartData(); this.chartOptions(); this.plugins();
       if (this.canvas) this.render();
     });
   }
@@ -32,7 +36,7 @@ export class ChartPreview implements AfterViewInit, OnDestroy {
     const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
     const palette = ['#7165f5', '#28b7a5', '#f5a94b', '#ed7194', '#5c9be8', '#a78bfa'];
     const radial = ['pie', 'doughnut', 'polarArea'].includes(type);
-    const options: any = {
+    const baseOptions: any = {
       responsive: true, maintainAspectRatio: false,
       animation: this.animated() ? { duration: 650, easing: 'easeOutQuart' } : false,
       interaction: { mode: 'index', intersect: false },
@@ -60,12 +64,19 @@ export class ChartPreview implements AfterViewInit, OnDestroy {
               { label: 'Current period', data: standardData, backgroundColor: isArea ? palette[0] + '30' : palette[0] + 'bb', borderColor: palette[0], borderWidth: 2, fill: isArea || type === 'radar', tension: .38, pointRadius: 3, pointBackgroundColor: palette[0], borderRadius: type === 'bar' ? 7 : 0 },
               { label: 'Previous period', data: previousData, backgroundColor: palette[1] + '25', borderColor: palette[1], borderWidth: 2, fill: false, tension: .38, pointRadius: 3 }
             ];
+    const customOptions = this.chartOptions();
+    const options: any = { ...baseOptions, ...customOptions,
+      plugins: { ...baseOptions.plugins, ...(customOptions.plugins ?? {}) },
+      scales: customOptions.scales ?? baseOptions.scales
+    };
+    const defaultData = { labels, datasets };
+    const data = this.chartData() ?? defaultData;
     const config: any = isMixed
-      ? { type: 'bar', data: { labels, datasets: [
+      ? { type: 'bar', data: this.chartData() ?? { labels, datasets: [
           { type: 'bar', label: 'Volume', data: standardData, backgroundColor: palette[0] + 'aa', borderRadius: 7 },
           { type: 'line', label: 'Trend', data: previousData, borderColor: palette[1], backgroundColor: palette[1], tension: .4, yAxisID: 'y' }
-        ] }, options }
-      : { type, data: { labels, datasets }, options };
+        ] }, options, plugins: this.plugins() }
+      : { type, data, options, plugins: this.plugins() };
     this.chart = new Chart(this.canvas.nativeElement, config);
   }
 
