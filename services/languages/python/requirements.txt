@@ -1,0 +1,4 @@
+fastapi>=0.120,<1
+uvicorn[standard]>=0.38,<1
+elasticsearch>=9.2,<10
+pydantic>=2.12,<3
