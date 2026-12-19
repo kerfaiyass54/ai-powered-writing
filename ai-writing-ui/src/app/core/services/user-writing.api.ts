@@ -11,7 +11,7 @@ export interface UserDraft {
 export interface UserPage<T> {
   items: T[]; page: number; size: number; total: number; pages: number;
 }
-export interface UserTextInput {
+export interface EmotionAnalysisResult { id:string; modelId:string; predictions:Array<{emotion:string;score:number}>; agentUsed:boolean; agentConclusion:string; usedCorrectedContent:boolean; date:string; }\nexport interface UserTextInput {
   title: string; description: string | null; content: string; creatorId: string;
 }
 
@@ -26,7 +26,7 @@ export class UserWritingApi {
   createDraft(payload: { creatorId: string; content: string }): Observable<UserDraft> {
     return this.http.post<UserDraft>(`${this.baseUrl}/drafts`, payload);
   }
-  listTexts(creatorId: string, page: number, size: number): Observable<UserPage<UserText>> {
+  analyzeTextEmotions(textId:string, correctedContent=''):Observable<EmotionAnalysisResult> {\n    return this.http.post<EmotionAnalysisResult>(`${this.baseUrl}/texts/${encodeURIComponent(textId)}/emotion-analysis`, { correctedContent: correctedContent.trim() || null });\n  }\n  listTexts(creatorId: string, page: number, size: number): Observable<UserPage<UserText>> {
     const params = new HttpParams().set('creatorId', creatorId).set('page', page).set('size', size);
     return this.http.get<UserPage<UserText>>(`${this.baseUrl}/texts`, { params });
   }
