@@ -1,1 +1,36 @@
-.table-card{width:100%;min-width:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:1rem;background:#fff;box-shadow:0 10px 30px #0f172a0a;color:#172033}.table-scroll{width:100%;overflow:auto;overscroll-behavior:contain}table{width:100%;border-collapse:separate;border-spacing:0;font-size:.86rem;text-align:left}caption{padding:.75rem 1rem;color:#64748b;text-align:left}thead{position:sticky;top:0;z-index:1;background:#f8fafc}th,td{padding:.85rem 1rem;border-bottom:1px solid #eef2f7;white-space:nowrap}th{color:#64748b;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.sort-button{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}.sort-button:disabled{cursor:default}.sort-button:not(:disabled):hover{color:#4f46e5}tbody tr{transition:background .15s}tbody tr:hover{background:#f8faff}.select-cell{width:3rem;text-align:center}.select-cell input{accent-color:#6366f1}.state-cell{padding:2rem;text-align:center;color:#64748b}.table-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;color:#64748b;font-size:.78rem}.table-footer nav{display:flex;flex-wrap:wrap;gap:.3rem}.table-footer button{min-height:2rem;padding:.35rem .6rem;border:1px solid #e2e8f0;border-radius:.55rem;background:#fff;color:#475569;font:inherit;cursor:pointer}.table-footer button:hover:not(:disabled),.table-footer button.current{border-color:#6366f1;background:#eef2ff;color:#4f46e5}.table-footer button:disabled{opacity:.4;cursor:not-allowed}@media(max-width:600px){.table-footer{align-items:flex-start;flex-direction:column}.table-footer nav{width:100%}th,td{padding:.7rem .8rem}}
+.table-card{width:100%;min-width:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:1rem;background:#fff;box-shadow:0 10px 30px #0f172a0a;color:#172033}
+.table-scroll{width:100%;overflow:auto;overscroll-behavior:contain}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.86rem;text-align:left}
+caption{padding:.8rem 1rem;color:#475569;text-align:left;font-weight:700}
+thead{position:sticky;top:0;z-index:1;background:#f8fafc}
+th,td{padding:.8rem 1rem;border-bottom:1px solid #eef2f7;white-space:nowrap;vertical-align:middle}
+th{color:#64748b;font-size:.72rem;font-weight:750;letter-spacing:.045em;text-transform:uppercase}
+th .column-type{display:block;margin-top:.25rem;color:#a0a8b7;font-size:.59rem;font-weight:600;letter-spacing:.02em;text-transform:none}
+.sort-button{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.sort-button:disabled{cursor:default}
+.sort-button:not(:disabled):hover{color:#4f46e5}
+tbody tr{transition:background .16s ease}
+tbody tr:hover{background:#f8faff}
+.numeric-cell{font-variant-numeric:tabular-nums;font-weight:650;color:#334155}
+.select-cell{width:3rem;text-align:center}
+.select-cell input{accent-color:#6366f1}
+.value-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.27rem .58rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.2}
+.value-badge::before{content:"";width:.38rem;height:.38rem;border-radius:50%;background:currentColor;opacity:.8}
+.badge-success{background:#dcfce7;color:#15803d}
+.badge-warning{background:#fef3c7;color:#a16207}
+.badge-danger{background:#fee2e2;color:#b91c1c}
+.badge-muted{background:#f1f5f9;color:#64748b}
+.badge-violet{background:#ede9fe;color:#6d28d9}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-teal{background:#ccfbf1;color:#0f766e}
+.badge-orange{background:#ffedd5;color:#c2410c}
+.badge-pink{background:#fce7f3;color:#be185d}
+.missing-value{color:#94a3b8}
+.state-cell{padding:2rem;text-align:center;color:#64748b}
+.table-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;color:#64748b;font-size:.78rem}
+.table-footer nav{display:flex;flex-wrap:wrap;gap:.3rem}
+.table-footer button{min-height:2rem;padding:.35rem .6rem;border:1px solid #e2e8f0;border-radius:.55rem;background:#fff;color:#475569;font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.table-footer button:hover:not(:disabled){transform:translateY(-1px)}
+.table-footer button:hover:not(:disabled),.table-footer button.current{border-color:#6366f1;background:#eef2ff;color:#4f46e5}
+.table-footer button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){.table-footer{align-items:flex-start;flex-direction:column}.table-footer nav{width:100%}th,td{padding:.7rem .8rem}}
