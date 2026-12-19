@@ -61,6 +61,18 @@ services:
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
     networks: [backend]
+  emotion-service:
+    build:
+      context: ./services/emotion/python
+    restart: unless-stopped
+    environment:
+      EMOTION_DATA_DIR: /data
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      EMOTION_AGENT_MODEL: ${EMOTION_AGENT_MODEL:-gpt-4o-mini}
+    ports: ["127.0.0.1:8005:8005"]
+    volumes: [emotion_data:/data]
+    networks: [backend]
   grammar-service:
     build:
       context: ./services/grammar/python
@@ -157,3 +169,4 @@ volumes:
   kafka_data:
   prometheus_data:
   grafana_data:
+  emotion_data:
