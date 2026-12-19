@@ -29,4 +29,4 @@ jobs:
       - name: Compile
         run: python -m compileall -q text_service tests
       - name: Test
-        run: pytest -q
+        run: python -m pytest -q
