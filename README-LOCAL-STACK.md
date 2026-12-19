@@ -15,5 +15,5 @@ never expose this stack to an untrusted network. Single-node Kafka and Elasticse
 are for development, not production. Production requires secret management, TLS,
 authentication, backups, resource limits and multi-node clusters.
 
-Endpoints: PostgreSQL 5432, MongoDB 27017, Elasticsearch 9200, Kibana 5601,
+Endpoints: PostgreSQL 5432, MongoDB 27017, Elasticsearch 9200, Text Service (including emotion model APIs) 8003, Kibana 5601,
 Logstash TCP 5044, Redis 6379, Kafka 9092, Prometheus 9090, Grafana 3000.

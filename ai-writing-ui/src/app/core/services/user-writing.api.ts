@@ -11,6 +11,9 @@ export interface UserDraft {
 export interface UserPage<T> {
   items: T[]; page: number; size: number; total: number; pages: number;
 }
+export interface GrammarMistake { original:string; suggestion:string; explanation:string; category:string; start:number; end:number; }
+export interface GrammarCorrections { text_id:string; results:Array<{request_id:string;mistakes:GrammarMistake[];mistake_count:number;status:string;processed_at:string}>; }
+export interface EmotionAnalysisResult { id:string; modelId:string; predictions:Array<{emotion:string;score:number}>; agentUsed:boolean; agentConclusion:string; usedCorrectedContent:boolean; date:string; }
 export interface UserTextInput {
   title: string; description: string | null; content: string; creatorId: string;
 }
@@ -25,6 +28,11 @@ export class UserWritingApi {
   }
   createDraft(payload: { creatorId: string; content: string }): Observable<UserDraft> {
     return this.http.post<UserDraft>(`${this.baseUrl}/drafts`, payload);
+  }
+  requestCorrections(textId:string):Observable<{request_id:string;status:string}>{return this.http.post<{request_id:string;status:string}>(`${this.baseUrl}/texts/${encodeURIComponent(textId)}/corrections`,{});}
+  getCorrections(textId:string):Observable<GrammarCorrections>{return this.http.get<GrammarCorrections>(`http://localhost:8004/api/v1/corrections/${encodeURIComponent(textId)}`);}
+  analyzeTextEmotions(textId:string, correctedContent=''):Observable<EmotionAnalysisResult> {
+    return this.http.post<EmotionAnalysisResult>(`${this.baseUrl}/texts/${encodeURIComponent(textId)}/emotion-analysis`, { correctedContent: correctedContent.trim() || null });
   }
   listTexts(creatorId: string, page: number, size: number): Observable<UserPage<UserText>> {
     const params = new HttpParams().set('creatorId', creatorId).set('page', page).set('size', size);

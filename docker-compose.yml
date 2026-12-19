@@ -55,6 +55,11 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_CORRECTION_REQUEST_TOPIC: text.correction.request
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      EMOTION_DATA_DIR: /data/emotion
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      EMOTION_AGENT_MODEL: ${EMOTION_AGENT_MODEL:-gpt-4o-mini}
+      EMOTION_AGENT_BASE_URL: ${EMOTION_AGENT_BASE_URL:-https://api.openai.com/v1}
+    volumes: [emotion_data:/data/emotion]
     ports: ["127.0.0.1:8003:8003"]
     depends_on:
       mongodb: {condition: service_healthy}
@@ -157,3 +162,4 @@ volumes:
   kafka_data:
   prometheus_data:
   grafana_data:
+  emotion_data:

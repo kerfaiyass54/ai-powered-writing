@@ -34,8 +34,12 @@ async def lifespan(app: FastAPI):
         prediction_collection = database["predictions"]
         await prediction_collection.create_index("textId", name="prediction_text_idx")
         await prediction_collection.create_index("sentimentIds", name="prediction_sentiments_idx")
+        emotion_analysis_collection = database["emotion_analyses"]
+        await emotion_analysis_collection.create_index("textId", name="emotion_analysis_text_idx")
+        await emotion_analysis_collection.create_index([("textId", 1), ("date", -1)], name="emotion_analysis_history_idx")
         app.state.sentiment_collection = sentiment_collection
         app.state.prediction_collection = prediction_collection
+        app.state.emotion_analysis_collection = emotion_analysis_collection
         app.state.draft_collection = database["drafts"]
         app.state.mistake_collection = database["mistakes"]
         conversation_repository = ElasticsearchConversationRepository(
