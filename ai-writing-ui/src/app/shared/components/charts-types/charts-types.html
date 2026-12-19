@@ -1,7 +1,8 @@
 <section class="chart-picker">
   <header class="picker-heading"><div><h3>{{ title() }}</h3><p>{{ description() }}</p></div><span class="count">{{ options().length }} types</span></header>
+  @if(searchable()){<input class="chart-search" type="search" placeholder="Search chart types" aria-label="Search chart types" (input)="setSearch($event)">}
   <div class="chart-list" [style.max-height]="maxHeight()" role="listbox" [attr.aria-multiselectable]="multiple()">
-    @for (option of options(); track option.id) {
+    @for (option of visibleOptions; track option.id) {
       <button type="button" class="chart-option" [class.active]="isChosen(option.id)" [class.is-disabled]="disabled() || option.disabled" [disabled]="disabled() || option.disabled" [attr.aria-selected]="isChosen(option.id)" (click)="choose(option.id)">
         <span class="chart-icon">{{ option.icon || '◫' }}</span><span class="chart-copy"><strong>{{ option.label }}</strong>@if(option.description){<small>{{ option.description }}</small>}</span><span class="checkmark">{{ isChosen(option.id) ? '✓' : '＋' }}</span>
       </button>
