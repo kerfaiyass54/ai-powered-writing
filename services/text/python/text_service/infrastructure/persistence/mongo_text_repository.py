@@ -46,7 +46,14 @@ class MongoTextRepository:
         if creator_id:
             filters["creatorId"] = creator_id
         cursor = (
-            self.collection.find(filters, {"score": {"$meta": "textScore"}})
+            self.collection.find(filters, {
+                "score": {"$meta": "textScore"},
+                "title": 1,
+                "description": 1,
+                "content": 1,
+                "creatorId": 1,
+                "date": 1,
+            })
             .sort([("score", {"$meta": "textScore"}), ("date", DESCENDING)])
             .skip(skip).limit(limit)
         )
