@@ -6,6 +6,7 @@ import os
 from datetime import datetime, timezone
 
 from aiokafka import AIOKafkaConsumer
+from aiokafka.structs import OffsetAndMetadata, TopicPartition
 from elasticsearch import AsyncElasticsearch
 
 from grammar_service.corrections.agent import GrammarCorrectionAgent
@@ -24,11 +25,12 @@ async def consume_correction_requests(stop: asyncio.Event) -> None:
     )
     es = AsyncElasticsearch(os.getenv("ELASTICSEARCH_URL", "http://elasticsearch:9200"))
     agent = GrammarCorrectionAgent()
+    started = False
     try:
-        # Kafka may start after the application containers; retry until available.
         while not stop.is_set():
             try:
                 await consumer.start()
+                started = True
                 break
             except Exception:
                 logger.exception("Kafka is not ready; retrying correction consumer startup")
@@ -39,7 +41,6 @@ async def consume_correction_requests(stop: asyncio.Event) -> None:
         while not stop.is_set():
             batches = await consumer.getmany(timeout_ms=1000, max_records=20)
             for _, messages in batches.items():
-                batch_succeeded = True
                 for message in messages:
                     try:
                         request = message.value
@@ -53,18 +54,15 @@ async def consume_correction_requests(stop: asyncio.Event) -> None:
                             "status": "completed",
                             "processed_at": datetime.now(timezone.utc).isoformat(),
                         }
-                        # request_id is the ES document id, making retries idempotent.
                         await es.index(index=index, id=request["request_id"], document=result, refresh="wait_for")
+                        # Commit only this successfully persisted record, not later prefetched records.
+                        partition = TopicPartition(message.topic, message.partition)
+                        await consumer.commit({partition: OffsetAndMetadata(message.offset + 1, "")})
                     except Exception:
-                        logger.exception("Failed to process grammar correction request")
-                        batch_succeeded = False
+                        logger.exception("Failed to process grammar correction request; Kafka will redeliver it")
+                        await asyncio.sleep(2)
                         break
-                # Never advance offsets past a failed record. Reprocessing is safe due to deterministic ES ids.
-                if batch_succeeded and messages:
-                    await consumer.commit()
-                if not batch_succeeded:
-                    await asyncio.sleep(2)
-                    break
     finally:
-        await consumer.stop()
+        if started:
+            await consumer.stop()
         await es.close()
