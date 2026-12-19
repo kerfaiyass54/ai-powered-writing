@@ -74,13 +74,18 @@ async def delete_sentiment(sentiment_id: str, request: Request):
 
 @router.post("/suggest", response_model=dict)
 async def suggest_sentiments(request: Request, file: UploadFile | None = File(default=None), guidance: str = Form(default=""), example: str = Form(default="")):
-    name = (file.filename or "").lower()
-    if not name.endswith((".txt", ".md", ".csv")): raise HTTPException(415, "Upload a TXT, Markdown or CSV document")
-    raw = await file.read(1_000_001)
-    if len(raw) > 1_000_000: raise HTTPException(413, "Document exceeds 1 MB")
-    try: source = raw.decode("utf-8-sig")
-    except UnicodeDecodeError: raise HTTPException(422, "Document must use UTF-8 encoding") from None
-    if not source.strip(): raise HTTPException(422, "Document is empty")
+    filename = file.filename if file and file.filename else "pasted-example.txt"
+    if file:
+        name = filename.lower()
+        if not name.endswith((".txt", ".md", ".csv")): raise HTTPException(415, "Upload a TXT, Markdown or CSV document")
+        raw = await file.read(1_000_001)
+        if len(raw) > 1_000_000: raise HTTPException(413, "Document exceeds 1 MB")
+        try: source = raw.decode("utf-8-sig")
+        except UnicodeDecodeError: raise HTTPException(422, "Document must use UTF-8 encoding") from None
+    else:
+        source = example
+        if len(source.encode("utf-8")) > 1_000_000: raise HTTPException(413, "Example exceeds 1 MB")
+    if not source.strip(): raise HTTPException(422, "Provide a document or paste an example")
     # Agentic retrieval: build overlapping passages, score them against sentiment-focused intents, then synthesize candidates.
     chunks = [source[i:i+1400] for i in range(0, min(len(source), 30000), 1100)]
     intents = ["sentiment names and definitions", "emotional tone categories and distinctions", "examples that indicate a sentiment", "neutral, mixed and ambiguous sentiment cases"]
