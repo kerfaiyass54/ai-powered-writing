@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+from aiokafka import AIOKafkaProducer
 from elasticsearch import AsyncElasticsearch
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,6 +9,7 @@ from pymongo import AsyncMongoClient
 
 from text_service.api.v1.router import api_router
 from text_service.core.config import get_settings
+from text_service.infrastructure.messaging.kafka_correction_publisher import KafkaCorrectionPublisher
 from text_service.infrastructure.persistence.mongo_text_repository import MongoTextRepository
 from text_service.infrastructure.search.elasticsearch_conversation_repository import ElasticsearchConversationRepository
 
@@ -17,10 +19,12 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     mongo = AsyncMongoClient(settings.mongodb_url)
     elasticsearch = AsyncElasticsearch(settings.elasticsearch_url)
+    producer = AIOKafkaProducer(bootstrap_servers=settings.kafka_bootstrap_servers)
     try:
         await mongo.admin.command("ping")
         if not await elasticsearch.ping():
             raise RuntimeError("Elasticsearch health check failed")
+        await producer.start()
 
         database = mongo[settings.mongodb_database]
         text_repository = MongoTextRepository(database[settings.mongodb_text_collection])
@@ -32,10 +36,14 @@ async def lifespan(app: FastAPI):
 
         app.state.text_repository = text_repository
         app.state.conversation_repository = conversation_repository
+        app.state.correction_publisher = KafkaCorrectionPublisher(
+            producer, settings.kafka_correction_request_topic
+        )
         app.state.mongo_client = mongo
         app.state.elasticsearch_client = elasticsearch
         yield
     finally:
+        await producer.stop()
         await elasticsearch.close()
         await mongo.close()
 
@@ -45,18 +53,11 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title="AI Writing · Text Service",
         description="Text lifecycle API with MongoDB persistence and Elasticsearch conversation search.",
-        version="1.0.0",
-        lifespan=lifespan,
+        version="1.1.0", lifespan=lifespan,
     )
-    allowed_origins = [
-        origin.strip()
-        for origin in settings.cors_origins.split(",")
-        if origin.strip()
-    ]
+    allowed_origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
     application.add_middleware(
-        CORSMiddleware,
-        allow_origins=allowed_origins,
-        allow_credentials=True,
+        CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
@@ -74,10 +75,7 @@ def create_app() -> FastAPI:
             if mongo_ok.get("ok") != 1 or not elasticsearch_ok:
                 raise RuntimeError("A required dependency is unavailable")
         except Exception:
-            return JSONResponse(
-                status_code=503,
-                content={"status": "not_ready", "service": settings.service_name},
-            )
+            return JSONResponse(status_code=503, content={"status": "not_ready", "service": settings.service_name})
         return {"status": "ready", "service": settings.service_name}
 
     return application
