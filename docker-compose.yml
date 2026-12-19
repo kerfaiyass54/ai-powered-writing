@@ -45,6 +45,19 @@ services:
       timeout: 5s
       retries: 20
     networks: [backend]
+  text-service:
+    build:
+      context: ./services/text/python
+    restart: unless-stopped
+    environment:
+      MONGODB_URL: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/?authSource=admin
+      MONGODB_DATABASE: ai_writing
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+    ports: ["127.0.0.1:8003:8003"]
+    depends_on:
+      mongodb: {condition: service_healthy}
+      elasticsearch: {condition: service_healthy}
+    networks: [backend]
   logstash:
     image: docker.elastic.co/logstash/logstash:9.2.3
     restart: unless-stopped
