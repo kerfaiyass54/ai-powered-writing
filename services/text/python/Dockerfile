@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
-RUN addgroup --system app && adduser --system --ingroup app app
+RUN addgroup --system app && adduser --system --ingroup app app && mkdir -p /data/emotion && chown -R app:app /data
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
