@@ -22,6 +22,7 @@ class MongoTextRepository:
     @staticmethod
     def _to_entity(document: dict[str, Any]) -> TextEntity:
         data = dict(document)
+        data.pop("score", None)
         data["id"] = str(data.pop("_id"))
         return TextEntity.model_validate(data)
 
