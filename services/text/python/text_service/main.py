@@ -53,7 +53,7 @@ def create_app() -> FastAPI:
     async def liveness() -> dict[str, str]:
         return {"status": "alive", "service": settings.service_name}
 
-    @application.get("/health/ready", tags=["health"])
+    @application.get("/health/ready", tags=["health"], response_model=None)
     async def readiness() -> JSONResponse | dict[str, str]:
         try:
             mongo_ok = await application.state.mongo_client.admin.command("ping")
