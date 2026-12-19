@@ -1,0 +1,8 @@
+pymongo>=4.15,<5
+pydantic>=2.12,<3
+pydantic-settings>=2.11,<3
+transformers>=4.57,<6
+datasets>=4.4,<5
+peft>=0.18,<1
+trl>=0.25,<1
+guardrails-ai>=0.6,<1
