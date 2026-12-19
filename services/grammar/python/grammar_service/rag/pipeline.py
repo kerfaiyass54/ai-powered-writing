@@ -1,7 +1,7 @@
 from .chunking import chunk_document
 from .extraction import extract_document
 from .models import RAGOptions
-from .retrieval import hybrid_retrieve, rerank
+from .retrieval import hybrid_retrieve, rerank\nfrom .chunking import DocumentChunk
 from .rule_extraction import extract_candidate_rules
 
 def process_document(filename: str, data: bytes, options: RAGOptions, progress):
@@ -12,7 +12,7 @@ def process_document(filename: str, data: bytes, options: RAGOptions, progress):
     progress("indexing", 40, f"Prepared {len(chunks)} chunks for retrieval")
     query = "grammar rules usage constraints syntax tense agreement punctuation examples"
     progress("retrieving", 55, "Running BM25 lexical retrieval and relevance scoring")
-    retrieved = hybrid_retrieve(chunks, query, options.top_k)
+    if options.retrieval_mode == "keyword":\n        retrieved = [(chunk, float(sum(1 for term in query.lower().split() if term in chunk.text.lower()))) for chunk in chunks]\n        retrieved = sorted((item for item in retrieved if item[1] > 0), key=lambda item: item[1], reverse=True)[:options.top_k]\n    else:\n        retrieved = hybrid_retrieve(chunks, query, options.top_k)
     if options.use_reranking:
         progress("reranking", 70, "Reranking retrieved passages by query coverage and rule signals")
         retrieved = rerank(retrieved, query, options.rerank_top_n)
