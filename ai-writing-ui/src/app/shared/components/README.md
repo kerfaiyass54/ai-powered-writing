@@ -18,12 +18,25 @@ import { SubmitButton, PaginatedTable } from './shared/components';
 - **ChartPreview** — Chart.js-powered canvas preview with responsive rendering, built-in controllers/elements, animation, legends, tooltips, grid toggles and PNG export. Supports bar, line, area, pie, doughnut, radar, polar area, scatter, bubble and mixed chart examples. Pass native `chartData`, `chartOptions` and `plugins` inputs to use the full Chart.js configuration and plugin APIs.
 - **DetailsPanel** — title/subtitle, detail rows, collapsible state, visual variant and max-height; supports projected content.
 - **DetailsUser** — user identity, avatar, status, bio and detail rows; emits profile click and supports projected content.
-- **DialogConfirm** — open state, copy, button labels, tone, busy state and backdrop behavior; emits confirm/cancel/open-state events.
-- **DialogGeneral** — open state, title/subtitle, responsive size and close behavior; supports projected body and `[dialog-actions]` content.
+- **DialogConfirm** — native modal dialog with open state, copy, button labels, tone, busy state and backdrop behavior; emits confirm/cancel/open-state events.
+- **DialogGeneral** — native modal dialog with open state, configurable ID, title/subtitle, responsive size and close behavior; supports projected body and `[dialog-actions]` content.
 - **LoadingMovement** — spinner/dots/bars/pulse variants, size, progress, overlay and cancel affordance.
 - **NavbarUser** — user identity, avatar, role, status and configurable menu actions; emits selected menu item IDs.
 - **PaginatedTable** — columns, rows, page state, loading, row selection and max-height; emits page, sort, row and selection events. Pagination and sorting are controlled by the parent.
 - **Progress** — value/max, label, size, variant, striped and indeterminate modes.
+
+## Bootstrap and native dialogs
+
+Bootstrap 5.3.3 styles are loaded from jsDelivr in `src/index.html`. The dialogs use the browser's native `<dialog>` element and `showModal()` for modal focus and Escape handling. The delegated handler in `src/main.ts` supports the requested `data-bs-toggle="dialog"` and `data-bs-dismiss="dialog"` attributes; these two attribute values are project-specific and are not built-in Bootstrap modal plugin options.
+
+Example trigger:
+
+```html
+<button type="button" class="btn-solid theme-primary"
+        data-bs-toggle="dialog" data-bs-target="#exampleDialogDark">
+  Open dark dialog
+</button>
+```
 
 ## Lists and responsiveness
 

@@ -1,206 +1,32 @@
 <main class="showcase">
-  <nav class="topbar">
-    <a class="brand" routerLink="/components"><span class="brand-mark">✳</span> UI LAB</a
-    ><span class="top-note">ANGULAR COMPONENT SYSTEM</span
-    ><app-navbar-user
-      name="Alex Morgan"
-      email="alex@studio.dev"
-      role="Workspace admin"
-      (menuAction)="onMenuAction($event)"
-    />
-  </nav>
+  <nav class="topbar"><a class="brand" routerLink="/components"><span class="brand-mark">✳</span> UI LAB</a><span class="top-note">ANGULAR COMPONENT SYSTEM</span><app-navbar-user name="Alex Morgan" email="alex@studio.dev" role="Workspace admin" (menuAction)="onMenuAction($event)"/></nav>
   <section class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow">SHARED COMPONENTS · PLAYGROUND</span>
-      <h1>Build better<br /><em>experiences.</em></h1>
-      <p>
-        A living showcase of reusable interface components, flexible interactions and expressive
-        data visualization.
-      </p>
-      <div class="hero-actions">
-        <a href="#charts" class="primary-link">Explore charts <span>↘</span></a
-        ><span class="live-pill"><i></i> Interactive preview</span>
-      </div>
-    </div>
-    <div class="hero-art">
-      <div class="orb orb-one"></div>
-      <div class="orb orb-two"></div>
-      <div class="floating-card">
-        <span>COMPONENTS</span><strong>12<span>+</span></strong
-        ><small>Reusable building blocks</small>
-        <div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-      <div class="spark">✳</div>
-    </div>
+    <div class="hero-copy"><span class="eyebrow">SHARED COMPONENTS · PLAYGROUND</span><h1>Build better<br><em>experiences.</em></h1><p>A living showcase of reusable interface components, flexible interactions and expressive data visualization.</p><div class="hero-actions"><a href="#charts" class="primary-link">Explore charts <span>↘</span></a><span class="live-pill"><i></i> Interactive preview</span></div></div>
+    <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="floating-card"><span>COMPONENTS</span><strong>12<span>+</span></strong><small>Reusable building blocks</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="spark">✳</div></div>
   </section>
   <section class="section" id="charts">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">01 / DATA VISUALIZATION</span>
-        <h2>Charts that tell a story.</h2>
-        <p>
-          Powered by Chart.js with responsive layouts, animation, legends, tooltips and image
-          export.
-        </p>
-      </div>
-      <button class="refresh" type="button" (click)="refresh()">↻ Refresh chart</button>
-    </div>
+    <div class="section-heading"><div><span class="eyebrow">01 / DATA VISUALIZATION</span><h2>Charts that tell a story.</h2><p>Powered by Chart.js with responsive layouts, animation, legends, tooltips and image export.</p></div><button class="refresh" type="button" (click)="refresh()">↻ Refresh chart</button></div>
     <div class="chart-layout">
-      <app-charts-types
-        title="Chart type"
-        description="Choose a visualization to preview."
-        [options]="chartTypes"
-        [selected]="chartType()"
-        [searchable]="true"
-        maxHeight="25rem"
-        (typeSelected)="onChartType($event)"
-      />
-      <div class="chart-stage">
-        <app-chart-preview
-          [type]="chartType()"
-          [title]="chartType() + ' chart'"
-          [showLegend]="legend()"
-          [showGrid]="grid()"
-          [animated]="animation()"
-          [refreshKey]="chartKey()"
-        />
-        <div class="chart-controls">
-          <label
-            ><input type="checkbox" [checked]="legend()" (change)="legend.set(!legend())" />
-            Legend</label
-          ><label
-            ><input type="checkbox" [checked]="grid()" (change)="grid.set(!grid())" /> Grid
-            lines</label
-          ><label
-            ><input
-              type="checkbox"
-              [checked]="animation()"
-              (change)="animation.set(!animation())"
-            />
-            Animation</label
-          ><span>Chart.js · Auto-registered controllers</span>
-        </div>
+      <app-charts-types title="Chart type" description="Choose a visualization to preview." [options]="chartTypes" [selected]="chartType()" [searchable]="true" maxHeight="25rem" (typeSelected)="onChartType($event)"/>
+      <div class="chart-stage"><app-chart-preview [type]="chartType()" [title]="chartType() + ' chart'" [showLegend]="legend()" [showGrid]="grid()" [animated]="animation()" [refreshKey]="chartKey()"/>
+        <div class="chart-controls"><label><input type="checkbox" [checked]="legend()" (change)="legend.set(!legend())"> Legend</label><label><input type="checkbox" [checked]="grid()" (change)="grid.set(!grid())"> Grid lines</label><label><input type="checkbox" [checked]="animation()" (change)="animation.set(!animation())"> Animation</label><span>Chart.js · Auto-registered controllers</span></div>
       </div>
     </div>
-    <div class="type-tags">
-      <span>Bar</span><span>Line</span><span>Area</span><span>Pie</span><span>Doughnut</span
-      ><span>Radar</span><span>Polar area</span><span>Scatter</span><span>Bubble</span
-      ><span>Mixed</span>
-    </div>
+    <div class="type-tags"><span>Bar</span><span>Line</span><span>Area</span><span>Pie</span><span>Doughnut</span><span>Radar</span><span>Polar area</span><span>Scatter</span><span>Bubble</span><span>Mixed</span></div>
   </section>
   <section class="section">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">02 / CORE COMPONENTS</span>
-        <h2>Small pieces. Big possibilities.</h2>
-        <p>Reusable controls and content patterns with developer-owned actions.</p>
-      </div>
-    </div>
+    <div class="section-heading"><div><span class="eyebrow">02 / CORE COMPONENTS</span><h2>Small pieces. Big possibilities.</h2><p>Reusable controls and content patterns with developer-owned actions.</p></div></div>
     <div class="demo-grid">
-      <article class="demo-card">
-        <span class="card-label">ACTIONS</span>
-        <h3>Buttons</h3>
-        <div class="button-row">
-          <app-submit-button
-            label="Save changes"
-            (submitted)="notice.set('Save action emitted.')"
-          /><app-cancel-button label="Cancel" (cancelled)="notice.set('Cancel action emitted.')" />
-        </div>
-      </article>
-      <article class="demo-card">
-        <span class="card-label">FEEDBACK</span>
-        <h3>Progress</h3>
-        <app-progress [value]="72" label="Workspace setup" [showLabel]="true" /><app-progress
-          [value]="38"
-          label="Generation"
-          variant="success"
-          size="sm"
-        />
-      </article>
-      <article class="demo-card">
-        <span class="card-label">IDENTITY</span>
-        <h3>User profile</h3>
-        <app-details-user
-          name="Alex Morgan"
-          email="alex@studio.dev"
-          role="Product designer"
-          bio="Designing thoughtful digital experiences."
-          [details]="[
-            { label: 'Team', value: 'Product' },
-            { label: 'Timezone', value: 'UTC +1' },
-          ]"
-        />
-      </article>
-      <article class="demo-card">
-        <span class="card-label">CONTENT</span>
-        <h3>Details panel</h3>
-        <app-details-panel
-          title="Project overview"
-          subtitle="A compact information panel"
-          [items]="[
-            { label: 'Status', value: 'In progress' },
-            { label: 'Owner', value: 'Alex Morgan' },
-            { label: 'Updated', value: 'Today' },
-          ]"
-          [collapsible]="true"
-        />
-      </article>
-      <article class="demo-card wide">
-        <span class="card-label">DATA TABLE</span>
-        <h3>Paginated table</h3>
-        <app-paginated-table
-          [columns]="columns"
-          [rows]="rows"
-          [pageSize]="5"
-          [selectable]="true"
-          caption="Component inventory"
-          (pageChange)="onPage($event)"
-        />
-      </article>
-      <article class="demo-card">
-        <span class="card-label">LOADING</span>
-        <h3>Loading states</h3>
-        <app-loading-movement
-          variant="dots"
-          label="Preparing preview"
-          description="A subtle loading indicator."
-        />
-      </article>
+      <article class="demo-card"><span class="card-label">ACTIONS</span><h3>Buttons</h3><div class="button-row"><app-submit-button label="Save changes" (submitted)="notice.set('Save action emitted.')"/><app-cancel-button label="Cancel" (cancelled)="notice.set('Cancel action emitted.')"/></div></article>
+      <article class="demo-card"><span class="card-label">FEEDBACK</span><h3>Progress</h3><app-progress [value]="72" label="Workspace setup" [showLabel]="true"/><app-progress [value]="38" label="Generation" variant="success" size="sm"/></article>
+      <article class="demo-card"><span class="card-label">IDENTITY</span><h3>User profile</h3><app-details-user name="Alex Morgan" email="alex@studio.dev" role="Product designer" bio="Designing thoughtful digital experiences." [details]="[{label:'Team',value:'Product'},{label:'Timezone',value:'UTC +1'}]"/></article>
+      <article class="demo-card"><span class="card-label">CONTENT</span><h3>Details panel</h3><app-details-panel title="Project overview" subtitle="A compact information panel" [items]="[{label:'Status',value:'In progress'},{label:'Owner',value:'Alex Morgan'},{label:'Updated',value:'Today'}]" [collapsible]="true"/></article>
+      <article class="demo-card wide"><span class="card-label">DATA TABLE</span><h3>Paginated table</h3><app-paginated-table [columns]="columns" [rows]="rows" [pageSize]="5" [selectable]="true" caption="Component inventory" (pageChange)="onPage($event)"/></article>
+      <article class="demo-card"><span class="card-label">LOADING</span><h3>Loading states</h3><app-loading-movement variant="dots" label="Preparing preview" description="A subtle loading indicator."/></article>
     </div>
   </section>
-  <section class="section action-section">
-    <div>
-      <span class="eyebrow">03 / INTERACTIONS</span>
-      <h2>Make it yours.</h2>
-      <p>Components emit events. Your feature decides what happens next.</p>
-      <p class="notice">{{ notice() }}</p>
-    </div>
-    <div class="action-buttons">
-      <app-submit-button
-        label="Open confirmation"
-        type="button"
-        (pressed)="confirmOpen.set(true)"
-      /><app-cancel-button label="Open dialog" variant="outline" (pressed)="dialogOpen.set(true)" />
-    </div>
-  </section>
-  <app-dialog-confirm
-    [open]="confirmOpen()"
-    title="Confirm demo action"
-    message="This is a sample confirmation dialog. No data will be changed."
-    confirmText="Looks good"
-    (confirmed)="confirmOpen.set(false); notice.set('Confirmation accepted.')"
-    (cancelled)="confirmOpen.set(false)"
-  />
-  <app-dialog-general
-    [open]="dialogOpen()"
-    title="A flexible dialog"
-    subtitle="Projected content and developer-controlled actions."
-    size="md"
-    (closed)="dialogOpen.set(false)"
-    ><p class="dialog-copy">
-      Use this space for forms, previews, details or any custom content your feature needs.
-    </p>
-    <div dialog-actions><app-cancel-button label="Close" (cancelled)="dialogOpen.set(false)" /></div
-  ></app-dialog-general>
+  <section class="section action-section"><div><span class="eyebrow">03 / INTERACTIONS</span><h2>Make it yours.</h2><p>Components emit events. Your feature decides what happens next.</p><p class="notice">{{ notice() }}</p></div><div class="action-buttons"><app-submit-button label="Open confirmation" type="button" (pressed)="confirmOpen.set(true)"/><button type="button" class="btn-solid theme-primary" data-bs-toggle="dialog" data-bs-target="#exampleDialogDark" (click)="dialogOpen.set(true)">Open dark dialog</button></div></section>
+  <app-dialog-confirm [open]="confirmOpen()" title="Confirm demo action" message="This is a sample confirmation dialog. No data will be changed." confirmText="Looks good" (confirmed)="confirmOpen.set(false);notice.set('Confirmation accepted.')" (cancelled)="confirmOpen.set(false)"/>
+  <app-dialog-general [open]="dialogOpen()" dialogId="exampleDialogDark" title="Dark dialog title" subtitle="Projected content and developer-controlled actions." size="md" (closed)="dialogOpen.set(false)"><p class="dialog-copy">This is a native dialog element set to dark mode. It uses the browser's built-in modal behavior for accessibility and focus management.</p><div dialog-actions><button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Close</button><button type="button" class="btn-solid theme-primary" (click)="dialogOpen.set(false)">Save changes</button></div></app-dialog-general>
   <footer><span>✳ UI LAB</span><span>Reusable by design · Responsive by default</span></footer>
 </main>
