@@ -9,6 +9,7 @@ from pymongo import AsyncMongoClient
 from text_service.api.v1.router import api_router
 from text_service.core.config import get_settings
 from text_service.infrastructure.persistence.mongo_text_repository import MongoTextRepository
+from text_service.infrastructure.persistence.mongo_draft_repository import MongoDraftRepository
 from text_service.infrastructure.search.elasticsearch_conversation_repository import ElasticsearchConversationRepository
 
 
@@ -25,12 +26,15 @@ async def lifespan(app: FastAPI):
         database = mongo[settings.mongodb_database]
         text_repository = MongoTextRepository(database[settings.mongodb_text_collection])
         await text_repository.ensure_indexes()
+        draft_repository = MongoDraftRepository(database["drafts"])
+        await draft_repository.ensure_indexes()
         conversation_repository = ElasticsearchConversationRepository(
             elasticsearch, settings.elasticsearch_conversations_index
         )
         await conversation_repository.ensure_index()
 
         app.state.text_repository = text_repository
+        app.state.draft_repository = draft_repository
         app.state.conversation_repository = conversation_repository
         app.state.mongo_client = mongo
         app.state.elasticsearch_client = elasticsearch

@@ -12,3 +12,12 @@ def get_text_service(request: Request) -> TextService:
 
 def get_conversation_repository(request: Request) -> ConversationRepository:
     return request.app.state.conversation_repository
+
+
+from text_service.application.services.draft_service import DraftService
+from text_service.domain.repositories.draft_repository import DraftRepository
+
+
+def get_draft_service(request: Request) -> DraftService:
+    repository: DraftRepository = request.app.state.draft_repository
+    return DraftService(repository)
