@@ -34,13 +34,16 @@ class TextService:
         return await self.repository.search(query, creator_id=creator_id, skip=skip, limit=limit)
 
     async def update(
-        self, text_id: str, *, title: str | None, description: str | None, content: str | None
+        self, text_id: str, *, title: str | None, description: str | None,
+        content: str | None, clear_description: bool = False,
     ) -> TextEntity:
         current = await self.get(text_id)
         changes = {}
         if title is not None:
             changes["title"] = title.strip()
-        if description is not None:
+        if clear_description:
+            changes["description"] = None
+        elif description is not None:
             changes["description"] = description.strip()
         if content is not None:
             changes["content"] = content
