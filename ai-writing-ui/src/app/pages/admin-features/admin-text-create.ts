@@ -18,11 +18,11 @@ import { CsvPreview, CsvPreviewItem, TextInput, TextsApi } from '../../core/serv
       } @else if (step===2 && mode==='manual') {
         <section class="panel"><h2>Text information</h2><form (ngSubmit)="saveManual()"><label>Title<input name="title" [(ngModel)]="manual.title" required maxlength="180"></label><label>Description<input name="description" [(ngModel)]="manual.description" maxlength="2000"></label><label>Creator ID<input name="creatorId" [(ngModel)]="manual.creatorId" required></label><label>Text content<textarea name="content" [(ngModel)]="manual.content" required rows="12"></textarea></label><div class="buttons"><button class="secondary" type="button" (click)="step=1">Previous</button><button class="primary" type="submit" [disabled]="saving">Save text</button></div></form></section>
       } @else if (step===2 && mode==='csv') {
-        <section class="panel"><h2>Upload CSV file</h2><p>Required columns: title, description, content, creatorId. Maximum 5 MB and 500 rows.</p><label class="upload"><input type="file" accept=".csv,text/csv" (change)="onFile($event)"><span>⇧</span><strong>{{ file?.name || 'Choose a CSV file' }}</strong><small>UTF-8 CSV</small></label><div class="buttons"><button class="secondary" type="button" (click)="step=1">Previous</button><button class="primary" type="button" [disabled]="!file || saving" (click)="preview()">Extract records</button></div></section>
+        <section class="panel"><h2>Upload CSV file</h2><p>The analysis agent can map different column names. Maximum 5 MB and 500 rows.</p><label>Desired attributes (optional)<textarea name="desiredAttributes" [(ngModel)]="desiredAttributes" rows="3" placeholder="Example: extract language, topic, difficulty and audience from each row"></textarea></label><label class="upload"><input type="file" accept=".csv,text/csv" (change)="onFile($event)"><span>⇧</span><strong>{{ file?.name || 'Choose a CSV file' }}</strong><small>UTF-8 CSV</small></label><div class="buttons"><button class="secondary" type="button" (click)="step=1">Previous</button><button class="primary" type="button" [disabled]="!file || saving" (click)="preview()">Extract records</button></div></section>
       } @else if (step===3 && previewData) {
         <section class="panel"><div class="review-head"><div><h2>Review extracted records</h2><p>{{ previewData.filename }} · {{ previewData.totalRows }} rows detected</p></div><div class="metrics"><span>{{ previewData.validRows }} valid</span><span>{{ previewData.invalidRows }} invalid</span></div></div>
           <div class="selection"><label><input type="checkbox" [checked]="selectedCount===validRows.length && validRows.length>0" (change)="toggleAll($event)"> Select all valid records ({{ selectedCount }} selected)</label></div>
-          <div class="records">@for (row of previewData.items; track row.lineNumber) { <label class="record" [class.invalid]="!row.valid"><input type="checkbox" [disabled]="!row.valid" [checked]="selected.has(row.lineNumber)" (change)="toggleRow(row,$event)"><span><strong>Row {{ row.lineNumber }} · {{ row.text?.title || 'Invalid record' }}</strong><small>{{ row.text?.description || row.errors[0]?.message || 'No description' }}</small></span><em>{{ row.valid ? 'Ready' : 'Needs correction' }}</em></label> }</div>
+          <div class="records">@for (row of previewData.items; track row.lineNumber) { <label class="record" [class.invalid]="!row.valid"><input type="checkbox" [disabled]="!row.valid" [checked]="selected.has(row.lineNumber)" (change)="toggleRow(row,$event)"><span><strong>Row {{ row.lineNumber }} · {{ row.text?.title || 'Invalid record' }}</strong><small>{{ row.text?.description || row.errors[0]?.message || 'No description' }}{{ row.attributes && Object.keys(row.attributes).length ? ' · ' + formatAttributes(row.attributes) : '' }}</small></span><em>{{ row.valid ? 'Ready' : 'Needs correction' }}</em></label> }</div>
           <div class="buttons"><button class="secondary" type="button" (click)="step=2">Back</button><button class="primary" type="button" [disabled]="selectedCount===0 || saving" (click)="saveSelected()">{{ saving ? 'Saving…' : 'Save selected texts' }}</button></div>
         </section>
       }
@@ -37,11 +37,11 @@ export class AdminTextCreate {
   private readonly api = inject(TextsApi);
   private readonly router = inject(Router);
   step = 1; mode: 'manual' | 'csv' = 'manual'; saving = false; error = '';
-  file: File | null = null; previewData: CsvPreview | null = null;
+  file: File | null = null; previewData: CsvPreview | null = null; desiredAttributes = '';
   selected = new Set<number>();
   manual: TextInput = { title: '', description: '', content: '', creatorId: 'admin' };
   get validRows(): CsvPreviewItem[] { return this.previewData?.items.filter(row => row.valid) ?? []; }
-  get selectedCount(): number { return this.selected.size; }
+  get selectedCount(): number { return this.selected.size; }\n  formatAttributes(attributes: Record<string, unknown>): string { return Object.entries(attributes).map(([key, value]) => key + ': ' + String(value)).join(' · '); }
   onFile(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.file = input.files?.[0] ?? null; this.previewData = null; this.selected.clear(); this.error = '';
@@ -49,7 +49,7 @@ export class AdminTextCreate {
   preview(): void {
     if (!this.file) return;
     this.saving = true; this.error = '';
-    this.api.previewCsv(this.file).pipe(finalize(() => this.saving = false)).subscribe({
+    this.api.previewCsv(this.file, this.desiredAttributes).pipe(finalize(() => this.saving = false)).subscribe({
       next: data => { this.previewData = data; this.selected = new Set(data.items.filter(row => row.valid).map(row => row.lineNumber)); this.step = 3; },
       error: () => this.error = 'CSV extraction failed. Check the required columns and file encoding.',
     });
