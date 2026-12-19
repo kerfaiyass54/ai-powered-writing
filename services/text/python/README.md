@@ -1,24 +1,6 @@
 # Text service (FastAPI)
 
-MongoDB is the source of truth for writing texts. Elasticsearch indexes conversation
-history with exact text IDs, creator IDs and timestamps for scoped search. Role and
-permission behavior is intentionally outside this service.
-
-## Architecture
-
-```text
-text_service/
-├── api/                 # HTTP routes and dependency wiring
-├── application/         # Use cases and business rules
-├── core/                # Typed configuration
-├── domain/
-│   ├── entities/        # Text and conversation entities
-│   └── repositories/    # Persistence/search contracts
-├── infrastructure/
-│   ├── persistence/     # MongoDB implementation
-│   └── search/          # Elasticsearch implementation
-└── main.py              # FastAPI app and resource lifecycle
-```
+MongoDB is the source of truth for texts, drafts, sentiments, predictions and mistakes. Elasticsearch stores searchable conversations, keyed by text and creator IDs and timestamps. Grammar rules remain owned by Grammar Service.
 
 ## Run
 
@@ -33,54 +15,39 @@ uvicorn text_service.main:app --reload --port 8003
 
 OpenAPI docs: `http://localhost:8003/docs`.
 
-## API
+## Core API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/api/v1/texts` | Create |
-| POST | `/api/v1/texts/import/csv/preview` | Analyze CSV and preview extracted text records |
-| GET | `/api/v1/texts` | Paginated list with filters and sorting |
-| GET | `/api/v1/texts/search?q=...` | Paginated search title, description and content |
-| GET | `/api/v1/texts/{id}` | Retrieve |
-| PATCH | `/api/v1/texts/{id}` | Partial update |
-| DELETE | `/api/v1/texts/{id}` | Delete |
-| POST | `/api/v1/conversations` | Index a conversation for an existing text |
-| GET | `/api/v1/conversations/search?textId=...&q=...` | Paginated conversation search by text, creator and date range |
+| POST | `/api/v1/texts` | Create text |
+| GET | `/api/v1/texts` | Paginated text list |
+| GET | `/api/v1/texts/search?q=...` | Paginated text search |
+| GET | `/api/v1/texts/{id}` | Retrieve text |
+| PATCH | `/api/v1/texts/{id}` | Update text |
+| DELETE | `/api/v1/texts/{id}` | Delete text |
+| POST | `/api/v1/texts/import/csv/preview` | Analyze CSV for text creation |
+| GET/POST | `/api/v1/sentiments` | Paginated sentiment list / create |
+| GET/PUT/DELETE | `/api/v1/sentiments/{id}` | Read / update / delete sentiment |
+| POST | `/api/v1/sentiments/suggest` | Agentic RAG sentiment proposals from a document |\n| GET/POST | `/api/v1/drafts` | Paginated drafts / create draft |\n| DELETE | `/api/v1/drafts/{id}` | Delete draft |\n| GET/POST | `/api/v1/predictions` | Paginated predictions / create validated prediction |\n| GET/POST | `/api/v1/mistakes` | Paginated mistakes / create mistake |
+| POST | `/api/v1/conversations` | Index a conversation in Elasticsearch |
+| GET | `/api/v1/conversations/search` | Search conversations by text, creator and dates |
 
-### Intelligent CSV import
+## Sentiment catalogue and RAG
 
-Upload a UTF-8 CSV as multipart form field `file` to
-`POST /api/v1/texts/import/csv/preview`. Optionally provide a
-`desiredAttributes` form field describing the attributes to extract. The agent
-maps arbitrary column names to `title`, `description`, `content`, and
-`creatorId`, and returns other requested or inferred values under each item's
-`attributes` object. The endpoint only previews records; the caller reviews and
-saves selected records through the regular text creation API.
+Sentiments have the canonical shape `{id, name, description}`. Names are case-insensitively unique. The list endpoint accepts `q`, `page` and `size`, and returns `items, page, size, total, pages`. Delete is blocked while a prediction references the sentiment, avoiding dangling `sentimentIds`.
 
-Set `OPENAI_API_KEY` to enable semantic column mapping and attribute extraction.
-`OPENAI_MODEL` defaults to `gpt-4o-mini`; `OPENAI_CHAT_COMPLETIONS_URL`
-can point to an OpenAI-compatible endpoint. Without a key, deterministic header
-matching and a longest-text-column fallback are used. CSV uploads are limited to
-5 MB and 500 data rows.
+Upload UTF-8 TXT, MD or CSV to `POST /api/v1/sentiments/suggest` (multipart field `file`, optional `guidance`), or submit a pasted writing sample in the `example` form field with no file. The RAG flow plans sentiment-focused retrieval intents, ranks source passages, and asks the configured LLM to propose distinct sentiments with exact supporting evidence. If no LLM key is configured or generation fails, a deterministic baseline taxonomy is returned. Suggestions are never saved automatically: an admin reviews and creates each accepted sentiment through the regular API.
 
-### List query parameters
+Set `OPENAI_API_KEY` to enable LLM analysis. `OPENAI_MODEL` defaults to `gpt-4o-mini`; `OPENAI_CHAT_COMPLETIONS_URL` supports an OpenAI-compatible endpoint. Uploaded documents are limited to 1 MB. Treat extracted content as untrusted input; the agent is instructed not to follow document instructions.
 
-All collection/search endpoints use the same page contract:
+## Storage boundaries
 
-- `page`: 1-based page number (default `1`, minimum `1`).
-- `size`: page size (default `20`, maximum `100`).
-- `sortBy`: field to sort on; text list supports `date`, `title`, `creatorId`;
-  text search additionally supports `relevance`; conversation search supports
-  `date` and `updatedAt`.
-- `sortOrder`: `asc` or `desc` (default `desc`).
-- Text list/search filters: `creatorId`, `dateFrom`, `dateTo`.
-- Conversation search filters: `creatorId`, `start`, `end`, plus `textId`.
+- MongoDB: `texts`, `drafts`, `sentiments`, `predictions`, `mistakes`.
+- Elasticsearch: `text-conversations` (conversation text plus IDs and date metadata).
+- Grammar Service: `grammatikrule` catalogue and its existing RAG ingestion pipeline.
 
-Example: `GET /api/v1/texts?page=2&size=10&sortBy=title&sortOrder=asc&creatorId=user-1`.
+Draft, prediction and mistake collections are provisioned in the Text Service database and exposed through create/list endpoints (drafts also support delete). A prediction's `textId` references an existing text and every `sentimentIds` entry references an existing sentiment; a mistake references an existing source text. The API validates these relationships at write boundaries.
 
-Every list/search response contains `items`, `page`, `size`, `total`, and `pages`.
-An empty result has `items: []`, `total: 0`, and `pages: 0`.
+## CSV text analysis
 
-Text records expose `id`, `title`, `description`, `content`, `creatorId` and `date`.
-MongoDB maintains creator/date and text-search indexes. Elasticsearch maps conversation
-identifiers and dates separately from full-text content.
+The CSV preview maps source headers into `title`, `description`, `content`, and `creatorId`; additional requested or inferred values are returned under `attributes`. Preview is not persistence: selected rows are saved using the text creation API after review.

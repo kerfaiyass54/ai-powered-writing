@@ -29,6 +29,15 @@ async def lifespan(app: FastAPI):
         database = mongo[settings.mongodb_database]
         text_repository = MongoTextRepository(database[settings.mongodb_text_collection])
         await text_repository.ensure_indexes()
+        sentiment_collection = database["sentiments"]
+        await sentiment_collection.create_index("name_key", unique=True, sparse=True, name="sentiment_name_unique_idx")
+        prediction_collection = database["predictions"]
+        await prediction_collection.create_index("textId", name="prediction_text_idx")
+        await prediction_collection.create_index("sentimentIds", name="prediction_sentiments_idx")
+        app.state.sentiment_collection = sentiment_collection
+        app.state.prediction_collection = prediction_collection
+        app.state.draft_collection = database["drafts"]
+        app.state.mistake_collection = database["mistakes"]
         conversation_repository = ElasticsearchConversationRepository(
             elasticsearch, settings.elasticsearch_conversations_index
         )
@@ -52,13 +61,13 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title="AI Writing · Text Service",
-        description="Text lifecycle API with MongoDB persistence and Elasticsearch conversation search.",
-        version="1.1.0", lifespan=lifespan,
+        description="Text, sentiment, draft, prediction and correction APIs with MongoDB persistence and Elasticsearch conversation search.",
+        version="1.2.0", lifespan=lifespan,
     )
     allowed_origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
     application.add_middleware(
         CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
     application.include_router(api_router, prefix=settings.api_v1_prefix)
