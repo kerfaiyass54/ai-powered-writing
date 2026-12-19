@@ -63,15 +63,9 @@ The CSV preview maps source headers into `title`, `description`, `content`, and 
 The Text Service queues grammar checks through the existing Kafka correction
 pipeline. The user library can load the resulting suggestions, review and apply
 them to an editable corrected-text copy, then request emotion analysis. The
-Text Service proxies the approved corrected text (or the original when no
-correction is supplied) to the Emotion Model Service and stores the resulting
-multi-label predictions, model ID, AI conclusion and source text versions in
-MongoDB's predictions collection.
-
-The Emotion Model Service runs on port 8005. Import GoEmotions, train candidate
-models and activate one through the admin Emotion models page before analyzing
-texts. See the Emotion Model Service README for dataset, training and evaluation
-details.
+Text Service runs the active GoEmotions model in-process and stores each
+multi-label result, model ID, AI conclusion and source text versions in the
+dedicated MongoDB `emotion_analyses` collection.
 
 
 ## GoEmotions multi-label emotion analysis
