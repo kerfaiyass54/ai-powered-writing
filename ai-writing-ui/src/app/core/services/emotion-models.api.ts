@@ -7,7 +7,7 @@ export interface EmotionModel { id:string; name:string; algorithm:string; status
 @Injectable({providedIn:'root'})
 export class EmotionModelsApi {
   private readonly http=inject(HttpClient);
-  private readonly base='http://localhost:8005/api/v1';
+  private readonly base='http://localhost:8003/api/v1/emotion-models';
   datasets():Observable<{items:EmotionDataset[]}>{return this.http.get<{items:EmotionDataset[]}>(this.base+'/datasets');}
   importGoEmotions():Observable<{status:string;splits:Record<string,number>}>{return this.http.post<{status:string;splits:Record<string,number>}>(this.base+'/datasets/goemotions/import',{});}
   jobs():Observable<{items:TrainingJob[]}>{return this.http.get<{items:TrainingJob[]}>(this.base+'/training-jobs');}
