@@ -85,3 +85,36 @@ async def test_text_http_lifecycle() -> None:
         assert deleted.status_code == 204
         missing = await client.get(f"/api/v1/texts/{text_id}")
         assert missing.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_csv_preview_extracts_text_records() -> None:
+    app = create_app()
+    csv_content = (
+        "title,description,content,creatorId\\n"
+        "First,Intro,The first text,creator-1\\n"
+        "Second,,The second text,creator-2\\n"
+    )
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/texts/import/csv/preview",
+            files={"file": ("texts.csv", csv_content.encode(), "text/csv")},
+        )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["totalRows"] == 2
+    assert payload["validRows"] == 2
+    assert payload["invalidRows"] == 0
+    assert payload["items"][0]["text"]["creatorId"] == "creator-1"
+
+
+@pytest.mark.asyncio
+async def test_csv_preview_reports_missing_columns() -> None:
+    app = create_app()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/texts/import/csv/preview",
+            files={"file": ("bad.csv", b"title,content\\nTitle,Body\\n", "text/csv")},
+        )
+    assert response.status_code == 422
+    assert "missingColumns" in response.json()["detail"]
