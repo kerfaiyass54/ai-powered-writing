@@ -55,11 +55,13 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_CORRECTION_REQUEST_TOPIC: text.correction.request
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      EMOTION_SERVICE_URL: http://emotion-service:8005
     ports: ["127.0.0.1:8003:8003"]
     depends_on:
       mongodb: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
+      emotion-service: {condition: service_started}
     networks: [backend]
   emotion-service:
     build:
