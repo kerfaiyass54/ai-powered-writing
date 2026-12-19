@@ -1,1 +1,4 @@
-<p>details-user works!</p>
+<article class="user-card" [class.compact]="compact()">
+  <button type="button" class="user-summary" (click)="profileClick()" aria-label="Open user profile"><span class="avatar-wrap">@if(avatarUrl()){<img [src]="avatarUrl()" [alt]="name() + ' avatar'">}@else{<span class="avatar-fallback">{{ name().slice(0,1).toUpperCase() }}</span>}<i [class]=" 'status ' + status() "></i></span><span class="identity"><strong>{{ name() }}</strong><small>{{ email() }}</small></span><span class="role-pill">{{ role() }}</span></button>
+  @if(bio()){<p class="bio">{{ bio() }}</p>}<div class="user-details" [style.max-height]="maxHeight()">@for(item of details();track item.label){<div class="user-detail"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></div>}</div><ng-content />
+</article>
