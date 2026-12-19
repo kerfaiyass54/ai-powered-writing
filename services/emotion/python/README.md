@@ -24,11 +24,9 @@ outside experimentation.
 
 ## Local run
 
-From this directory, install requirements and run the Uvicorn application
+Install the dependencies in requirements.txt and run the Uvicorn application
 emotion_service.main:app on port 8005. Set EMOTION_DATA_DIR=./data for local
-artifacts.
-
-Or start the service through the repository Docker Compose stack.
+artifacts. The repository Docker Compose stack configures persistent storage.
 
 ## Admin workflow
 
@@ -38,27 +36,29 @@ Or start the service through the repository Docker Compose stack.
 3. GET /api/v1/training-jobs reports job state and validation metrics.
 4. GET /api/v1/models lists candidate models.
 5. POST /api/v1/models/{id}/activate selects the model used for inference.
-6. POST /api/v1/predict returns ranked emotion labels and scores.
-7. POST /api/v1/analyze combines model predictions with an optional AI-assisted
-   conclusion when an OpenAI-compatible API key is configured.
+6. POST /api/v1/models/{id}/evaluate-test runs the untouched test split once,
+   and only for the active model. The first final test evaluation locks the
+   holdout to that model so it is not reused to compare candidates.
+7. POST /api/v1/predict returns ranked emotion labels and scores. POST
+   /api/v1/analyze also provides an AI-assisted conclusion when an
+   OpenAI-compatible API key is configured.
 
-Model selection should use validation Macro F1. The test split is reported once
-as a final generalization check and should not be repeatedly used for tuning.
-Models, jobs and dataset files are stored under EMOTION_DATA_DIR (default
-/data in Docker).
+Model selection should use validation Macro F1. The untouched test split is
+reserved for a one-time final evaluation after the admin activates the selected
+candidate; it is not used to rank training experiments.
 
-## API and deployment notes
+## API
 
 - Health: GET /health
 - Dataset status/import: GET /api/v1/datasets,
   POST /api/v1/datasets/goemotions/import
 - Training: POST /api/v1/training-jobs, GET /api/v1/training-jobs
 - Registry: GET /api/v1/models, GET /api/v1/models/active,
-  POST /api/v1/models/{id}/activate
+  POST /api/v1/models/{id}/activate, POST /api/v1/models/{id}/evaluate-test
 - Inference: POST /api/v1/predict, POST /api/v1/analyze
 
-The service is published on loopback port 8005 for local development. The
-repository's current admin UI is a development interface; protect model
-management endpoints with the application's administrator authentication
-before exposing the service to other networks. Keep model artifacts on persistent
-storage and use resource limits for production training.
+Models, jobs and dataset files are stored under EMOTION_DATA_DIR (default
+/data in Docker). The service is published on loopback port 8005 for local
+development. Protect model-management endpoints with administrator
+authentication before exposing the service to other networks. Keep model
+artifacts on persistent storage and use resource limits for production training.
