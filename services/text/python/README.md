@@ -38,6 +38,7 @@ OpenAPI docs: `http://localhost:8003/docs`.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | `/api/v1/texts` | Create |
+| POST | `/api/v1/texts/import/csv/preview` | Analyze CSV and preview extracted text records |
 | GET | `/api/v1/texts` | Paginated list with filters and sorting |
 | GET | `/api/v1/texts/search?q=...` | Paginated search title, description and content |
 | GET | `/api/v1/texts/{id}` | Retrieve |
@@ -45,6 +46,22 @@ OpenAPI docs: `http://localhost:8003/docs`.
 | DELETE | `/api/v1/texts/{id}` | Delete |
 | POST | `/api/v1/conversations` | Index a conversation for an existing text |
 | GET | `/api/v1/conversations/search?textId=...&q=...` | Paginated conversation search by text, creator and date range |
+
+### Intelligent CSV import
+
+Upload a UTF-8 CSV as multipart form field `file` to
+`POST /api/v1/texts/import/csv/preview`. Optionally provide a
+`desiredAttributes` form field describing the attributes to extract. The agent
+maps arbitrary column names to `title`, `description`, `content`, and
+`creatorId`, and returns other requested or inferred values under each item's
+`attributes` object. The endpoint only previews records; the caller reviews and
+saves selected records through the regular text creation API.
+
+Set `OPENAI_API_KEY` to enable semantic column mapping and attribute extraction.
+`OPENAI_MODEL` defaults to `gpt-4o-mini`; `OPENAI_CHAT_COMPLETIONS_URL`
+can point to an OpenAI-compatible endpoint. Without a key, deterministic header
+matching and a longest-text-column fallback are used. CSV uploads are limited to
+5 MB and 500 data rows.
 
 ### List query parameters
 
