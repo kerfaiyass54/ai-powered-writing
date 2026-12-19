@@ -29,6 +29,7 @@ export class WorkspaceNavbar {
           { label: 'Content', route: '/admin/content', icon: 'content' },
           { label: 'Texts', route: '/admin/texts', icon: 'texts' },
           { label: 'Sentiments', route: '/admin/sentiments', icon: 'sentiments' },
+          { label: 'Emotion models', route: '/admin/emotion-models', icon: 'rules' },
           { label: 'Grammar rules', route: '/admin/grammar-rules', icon: 'rules' },
           { label: 'Grammar RAG', route: '/admin/grammar-rag', icon: 'rules' },
         ]
