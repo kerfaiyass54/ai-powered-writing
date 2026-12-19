@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from contextlib import asynccontextmanager
 
 import pytest
 from fastapi.testclient import TestClient
@@ -47,9 +47,18 @@ def client():
     repository = MemoryRepository()
     from grammar_service.application.services.grammar_rule_service import GrammarRuleService
     app.dependency_overrides[get_service] = lambda: GrammarRuleService(repository)
-    with TestClient(app) as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
+    @asynccontextmanager
+    async def no_lifespan(_app):
+        yield
+
+    previous_lifespan = app.router.lifespan_context
+    app.router.lifespan_context = no_lifespan
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.router.lifespan_context = previous_lifespan
+        app.dependency_overrides.clear()
 
 
 def test_grammar_rule_crud_and_pagination(client):
