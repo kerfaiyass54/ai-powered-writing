@@ -1,0 +1,37 @@
+import { Component, computed, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+type WorkspaceMode = 'user' | 'admin';
+type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content';
+
+interface WorkspaceLink {
+  label: string;
+  route: string;
+  icon: WorkspaceIcon;
+  exact?: boolean;
+}
+
+@Component({
+  selector: 'app-workspace-navbar',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './workspace-navbar.html',
+  styleUrl: './workspace-navbar.css',
+})
+export class WorkspaceNavbar {
+  readonly mode = input<WorkspaceMode>('user');
+
+  readonly links = computed<WorkspaceLink[]>(() =>
+    this.mode() === 'admin'
+      ? [
+          { label: 'Overview', route: '/admin', icon: 'overview', exact: true },
+          { label: 'Users', route: '/admin/users', icon: 'users' },
+          { label: 'Content', route: '/admin/content', icon: 'content' },
+        ]
+      : [
+          { label: 'Overview', route: '/user', icon: 'overview', exact: true },
+          { label: 'Writing studio', route: '/user/editor', icon: 'editor' },
+          { label: 'My documents', route: '/user/history', icon: 'documents' },
+        ],
+  );
+}

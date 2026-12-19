@@ -1,1 +1,4 @@
-<div class="workspace"><header class="topbar"><a class="brand" routerLink="/user">Write<span>Wise</span></a><nav aria-label="User navigation"><a routerLink="/user" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active">Overview</a><a routerLink="/user/editor" routerLinkActive="active">Writing studio</a><a routerLink="/user/history" routerLinkActive="active">My documents</a></nav><div class="account"><span class="avatar">U</span>Personal workspace</div></header><main class="content"><router-outlet /></main></div>
+<div class="workspace">
+  <app-workspace-navbar mode="user" />
+  <main class="content"><router-outlet /></main>
+</div>

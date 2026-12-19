@@ -1,3 +1,4 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-@Component({selector:'app-admin-features',standalone:true,imports:[RouterLink,RouterLinkActive,RouterOutlet],templateUrl:'./admin-features.html',styleUrl:'./admin-features.css'}) export class AdminFeatures {}
+import { RouterOutlet } from '@angular/router';
+import { WorkspaceNavbar } from '../../shared/components/workspace-navbar/workspace-navbar';
+@Component({selector:'app-admin-features',standalone:true,imports:[RouterOutlet,WorkspaceNavbar],templateUrl:'./admin-features.html',styleUrl:'./admin-features.css'}) export class AdminFeatures {}

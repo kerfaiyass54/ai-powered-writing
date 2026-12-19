@@ -11,6 +11,7 @@ export { DialogGeneral } from './dialog-general/dialog-general';
 export { LoadingMovement } from './loading-movement/loading-movement';
 export { NavbarUser } from './navbar-user/navbar-user';
 export type { UserMenuItem } from './navbar-user/navbar-user';
+export { WorkspaceNavbar } from './workspace-navbar/workspace-navbar';
 export { PaginatedTable } from './paginated-table/paginated-table';
 export type { TableColumn } from './paginated-table/paginated-table';
 export { Progress } from './progress/progress';

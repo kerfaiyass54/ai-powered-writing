@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-@Component({selector:'app-user-features',standalone:true,imports:[RouterLink,RouterLinkActive,RouterOutlet],templateUrl:'./user-features.html',styleUrl:'./user-features.css'})
+import { RouterOutlet } from '@angular/router';
+import { WorkspaceNavbar } from '../../shared/components/workspace-navbar/workspace-navbar';
+@Component({selector:'app-user-features',standalone:true,imports:[RouterOutlet,WorkspaceNavbar],templateUrl:'./user-features.html',styleUrl:'./user-features.css'})
 export class UserFeatures {}
