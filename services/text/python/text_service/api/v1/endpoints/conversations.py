@@ -21,6 +21,13 @@ class ConversationIndexRequest(BaseModel):
     date: datetime | None = None
     updated_at: datetime | None = Field(default=None, alias="updatedAt")
 
+    @field_validator("content")
+    @classmethod
+    def require_nonblank_content(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("content must not be blank")
+        return value
+
     @field_validator("id", "text_id", "creator_id")
     @classmethod
     def reject_blank_ids(cls, value: str | None) -> str | None:
