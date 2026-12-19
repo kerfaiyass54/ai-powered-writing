@@ -1,1 +1,29 @@
-@if(open()){<div class="dialog-backdrop" (click)="backdrop($event)" role="presentation"><section class="general-dialog" [class]=" 'general-dialog ' + size()" role="dialog" aria-modal="true" [attr.aria-label]="title() || 'Dialog'"><header class="dialog-header"><div>@if(title()){<h2>{{ title() }}</h2>}@if(subtitle()){<p>{{ subtitle() }}</p>}</div>@if(showClose()){<button type="button" class="close-button" aria-label="Close dialog" (click)="close()">×</button>}</header><div class="dialog-body"><ng-content /></div><footer class="dialog-footer"><ng-content select="[dialog-actions]" /></footer></section></div>}
+@if (open()) {
+  <div class="dialog-backdrop" (click)="backdrop($event)" role="presentation">
+    <section
+      class="general-dialog"
+      [class]="'general-dialog ' + size()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="title() || 'Dialog'"
+    >
+      <header class="dialog-header">
+        <div>
+          @if (title()) {
+            <h2>{{ title() }}</h2>
+          }
+          @if (subtitle()) {
+            <p>{{ subtitle() }}</p>
+          }
+        </div>
+        @if (showClose()) {
+          <button type="button" class="close-button" aria-label="Close dialog" (click)="close()">
+            ×
+          </button>
+        }
+      </header>
+      <div class="dialog-body"><ng-content /></div>
+      <footer class="dialog-footer"><ng-content select="[dialog-actions]" /></footer>
+    </section>
+  </div>
+}

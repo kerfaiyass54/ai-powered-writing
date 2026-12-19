@@ -33,7 +33,6 @@ Scrollable option/detail/table regions use bounded heights and `overflow: auto` 
 
 Outputs are intentionally generic. A component emits an event or action identifier; the consuming feature decides whether that means navigation, a service call, saving data, opening another view, or something else. Components do not assume application routes or business services.
 
-
 ## Showcase route
 
 The interactive component gallery is available at `/components` (the empty route redirects there). It demonstrates the shared controls, dialogs, tables, user details, progress/loading states and the Chart.js preview.

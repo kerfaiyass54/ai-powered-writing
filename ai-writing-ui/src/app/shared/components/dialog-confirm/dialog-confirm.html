@@ -1,1 +1,30 @@
-@if(open()){<div class="dialog-backdrop" (click)="backdrop($event)" role="presentation"><section class="confirm-dialog" [class]=" 'confirm-dialog ' + tone()" role="alertdialog" aria-modal="true" [attr.aria-label]="title()"><span class="dialog-mark">{{ tone()==='danger'?'!':tone()==='success'?'✓':'?' }}</span><h2>{{ title() }}</h2><p>{{ message() }}</p><div class="dialog-actions">@if(showCancel()){<button type="button" class="cancel-action" [disabled]="busy()" (click)="cancel()">{{ cancelText() }}</button>}<button type="button" class="confirm-action" [disabled]="busy()" (click)="confirm()">@if(busy()){<span class="spinner"></span>}{{ confirmText() }}</button></div></section></div>}
+@if (open()) {
+  <div class="dialog-backdrop" (click)="backdrop($event)" role="presentation">
+    <section
+      class="confirm-dialog"
+      [class]="'confirm-dialog ' + tone()"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-label]="title()"
+    >
+      <span class="dialog-mark">{{
+        tone() === 'danger' ? '!' : tone() === 'success' ? '✓' : '?'
+      }}</span>
+      <h2>{{ title() }}</h2>
+      <p>{{ message() }}</p>
+      <div class="dialog-actions">
+        @if (showCancel()) {
+          <button type="button" class="cancel-action" [disabled]="busy()" (click)="cancel()">
+            {{ cancelText() }}
+          </button>
+        }
+        <button type="button" class="confirm-action" [disabled]="busy()" (click)="confirm()">
+          @if (busy()) {
+            <span class="spinner"></span>
+          }
+          {{ confirmText() }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
