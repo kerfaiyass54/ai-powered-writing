@@ -67,3 +67,13 @@ An empty result has `items: []`, `total: 0`, and `pages: 0`.
 Text records expose `id`, `title`, `description`, `content`, `creatorId` and `date`.
 MongoDB maintains creator/date and text-search indexes. Elasticsearch maps conversation
 identifiers and dates separately from full-text content.
+
+
+### User drafts
+
+- `POST /api/v1/drafts` — save a draft with `creatorId` and `content`.
+- `GET /api/v1/drafts?creatorId=...&page=1&size=20&sortOrder=desc` — list only the
+  specified creator's drafts with page metadata.
+
+Drafts are append-only in this API: there are no update or delete endpoints. Users can
+save a draft or create a published Text through the Text API; the two actions are separate.
