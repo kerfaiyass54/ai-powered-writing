@@ -1,9 +1,3 @@
 import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-admin-features',
-  imports: [],
-  templateUrl: './admin-features.html',
-  styleUrl: './admin-features.css',
-})
-export class AdminFeatures {}
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+@Component({selector:'app-admin-features',standalone:true,imports:[RouterLink,RouterLinkActive,RouterOutlet],templateUrl:'./admin-features.html',styleUrl:'./admin-features.css'}) export class AdminFeatures {}
