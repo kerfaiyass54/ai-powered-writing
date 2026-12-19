@@ -57,3 +57,18 @@ Agent stages:
 - Critic: rejects duplicates, vague statements and candidates without exact supporting evidence.
 
 The returned `rules` array is the admin review table payload. Each candidate contains title, description, level, confidence, exact evidence and source page metadata. Nothing is saved to the grammar-rule collection until the admin selects Add rule.
+
+
+## Kafka text-correction workflow
+
+The text API starts the workflow; the grammar service owns the consumer and correction agent.
+
+1. Call `POST /api/v1/texts/{text_id}/corrections` on text-service. The API loads the saved text and publishes a JSON request to Kafka topic `text.correction.request`. It returns HTTP 202 with a `request_id`.
+2. Grammar-service consumes that topic using consumer group `grammar-correction-service`.
+3. Its `GrammarCorrectionAgent` checks the text and returns mistake records containing the original text, suggested replacement, explanation, category and character offsets.
+4. Grammar-service stores the result in Elasticsearch index `text-corrections`, using `request_id` as the document ID so Kafka redelivery is idempotent.
+5. Retrieve results with `GET /api/v1/corrections/{text_id}` on grammar-service.
+
+Set `OPENAI_API_KEY` in the environment to enable model-based grammar, spelling and punctuation review. `GRAMMAR_CORRECTION_MODEL` defaults to `gpt-4o-mini`. Without a key, a deliberately limited offline capitalization check runs; configure the key for full correction coverage.
+
+Both services use `KAFKA_BOOTSTRAP_SERVERS=kafka:9092` inside Docker. The request topic defaults to `text.correction.request`; the Elasticsearch results index defaults to `text-corrections`.
