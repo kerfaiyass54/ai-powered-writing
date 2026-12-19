@@ -66,8 +66,8 @@ export class ChartPreview implements AfterViewInit, OnDestroy {
             ];
     const customOptions = this.chartOptions();
     const options: any = { ...baseOptions, ...customOptions,
-      plugins: { ...baseOptions.plugins, ...(customOptions.plugins ?? {}) },
-      scales: customOptions.scales ?? baseOptions.scales
+      plugins: { ...baseOptions.plugins, ...(customOptions['plugins'] ?? {}) },
+      scales: customOptions['scales'] ?? baseOptions.scales
     };
     const defaultData = { labels, datasets };
     const data = this.chartData() ?? defaultData;
