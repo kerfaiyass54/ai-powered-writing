@@ -35,7 +35,7 @@ export class ChartPreview implements AfterViewInit, OnDestroy {
     const type = isArea ? 'line' : requestedType;
     const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
     const palette = ['#7165f5', '#28b7a5', '#f5a94b', '#ed7194', '#5c9be8', '#a78bfa'];
-    const radial = ['pie', 'doughnut', 'polarArea'].includes(type);
+    const radial = ['pie', 'doughnut', 'polarArea', 'radar'].includes(type);
     const baseOptions: any = {
       responsive: true, maintainAspectRatio: false,
       animation: this.animated() ? { duration: 650, easing: 'easeOutQuart' } : false,
@@ -44,7 +44,7 @@ export class ChartPreview implements AfterViewInit, OnDestroy {
         legend: { display: this.showLegend(), position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 18 } },
         tooltip: { enabled: true, backgroundColor: '#22213a', padding: 12, cornerRadius: 9, usePointStyle: true }
       },
-      scales: radial ? {} : {
+      scales: type === 'radar' ? { r: { beginAtZero: true, grid: { display: this.showGrid(), color: '#edf0f6' }, angleLines: { display: this.showGrid() } } } : radial ? {} : {
         x: { grid: { display: this.showGrid(), color: '#edf0f6' }, ticks: { color: '#85869a' } },
         y: { beginAtZero: true, grid: { display: this.showGrid(), color: '#edf0f6' }, ticks: { color: '#85869a' } }
       }
