@@ -1,0 +1,3 @@
+import { Component, input } from '@angular/core';
+@Component({selector:'aw-card',standalone:true,template:`<section class="card" [class.interactive]="interactive()" [class.glass]="glass()" [attr.aria-label]="ariaLabel() || null"><header class="card-header"><div><ng-content select="[awCardEyebrow]" /><ng-content select="[awCardTitle]" /><ng-content select="[awCardDescription]" /></div><div class="card-actions"><ng-content select="[awCardActions]" /></div></header><div class="card-body"><ng-content /></div><footer class="card-footer"><ng-content select="[awCardFooter]" /></footer></section>`,styleUrl:'./aw-card.css'})
+export class AwCard { readonly interactive=input(false); readonly glass=input(true); readonly ariaLabel=input(''); }
