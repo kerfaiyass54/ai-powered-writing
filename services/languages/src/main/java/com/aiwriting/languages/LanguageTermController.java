@@ -3,6 +3,8 @@ package com.aiwriting.languages;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +20,7 @@ public class LanguageTermController {
     }
 
     @GetMapping
+    @Cacheable(value = "language-terms", key = "#languageId == null ? 'all' : #languageId")
     public List<LanguageTerm> list(@RequestParam(required = false) String languageId) {
         return languageId == null || languageId.isBlank()
             ? (List<LanguageTerm>) repository.findAll()
@@ -25,12 +28,14 @@ public class LanguageTermController {
     }
 
     @GetMapping("/{id}")
+    @Cacheable(value = "language-terms", key = "'id:' + #id")
     public ResponseEntity<LanguageTerm> get(@PathVariable String id) {
         return repository.findById(id).map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/lookup")
+    @Cacheable(value = "language-terms", key = "'lookup:' + #languageId + ':' + #word.toLowerCase()")
     public ResponseEntity<?> lookup(@RequestParam String languageId, @RequestParam String word) {
         if (word.isBlank()) return ResponseEntity.badRequest().body("word is required");
         List<LanguageTerm> matches = repository.findByLanguageIdAndMeaningContaining(languageId, word);
@@ -43,6 +48,7 @@ public class LanguageTermController {
     }
 
     @PostMapping
+    @CacheEvict(value = "language-terms", allEntries = true)
     public ResponseEntity<?> create(@RequestBody LanguageTerm term) {
         if (term.getLanguageId() == null || term.getLanguageId().isBlank()
                 || term.getMeaning() == null || term.getMeaning().isBlank()) {
@@ -59,6 +65,7 @@ public class LanguageTermController {
     }
 
     @PutMapping("/{id}")
+    @CacheEvict(value = "language-terms", allEntries = true)
     public ResponseEntity<?> update(@PathVariable String id, @RequestBody LanguageTerm input) {
         if (input.getLanguageId() == null || input.getLanguageId().isBlank()
                 || input.getMeaning() == null || input.getMeaning().isBlank()) {
@@ -77,6 +84,7 @@ public class LanguageTermController {
     }
 
     @DeleteMapping("/{id}")
+    @CacheEvict(value = "language-terms", allEntries = true)
     public ResponseEntity<Void> delete(@PathVariable String id) {
         if (!repository.existsById(id)) return ResponseEntity.notFound().build();
         repository.deleteById(id);
