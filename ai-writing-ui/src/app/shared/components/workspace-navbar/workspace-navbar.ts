@@ -41,6 +41,7 @@ export class WorkspaceNavbar {
           { label: 'Translate', route: '/user/translate', icon: 'editor' },
           { label: 'Word lookup', route: '/user/word-lookup', icon: 'documents' },
           { label: 'Writing studio', route: '/user/editor', icon: 'editor' },
+          { label: 'Translation history', route: '/user/translations', icon: 'documents' },
           { label: 'My documents', route: '/user/history', icon: 'documents' },
         ],
   );

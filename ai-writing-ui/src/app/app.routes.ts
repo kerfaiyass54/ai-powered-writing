@@ -9,6 +9,7 @@ export const routes: Routes = [
       { path: 'translate', loadComponent: () => import('./pages/user-features/user-translate').then((m) => m.UserTranslate) },
       { path: 'word-lookup', loadComponent: () => import('./pages/user-features/user-word-lookup').then((m) => m.UserWordLookup) },
       { path: 'editor', loadComponent: () => import('./pages/user-features/user-editor').then((m) => m.UserEditor) },
+      { path: 'translations', loadComponent: () => import('./pages/user-features/user-translation-history').then((m) => m.UserTranslationHistory) },
       { path: 'history', loadComponent: () => import('./pages/user-features/user-history').then((m) => m.UserHistory) },
     ],
   },
