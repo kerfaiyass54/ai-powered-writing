@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 type WorkspaceMode = 'user' | 'admin';
-type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content' | 'texts' | 'rules' | 'sentiments' | 'languages';
+type WorkspaceIcon = 'overview' | 'editor' | 'documents' | 'users' | 'content' | 'texts' | 'rules' | 'sentiments' | 'language-terms' | 'languages';
 
 interface WorkspaceLink {
   label: string;
@@ -28,6 +28,7 @@ export class WorkspaceNavbar {
           { label: 'Users', route: '/admin/users', icon: 'users' },
           { label: 'Content', route: '/admin/content', icon: 'content' },
           { label: 'Texts', route: '/admin/texts', icon: 'texts' },
+          { label: 'Language terms', route: '/admin/language-terms', icon: 'rules' },
           { label: 'Languages', route: '/admin/languages', icon: 'rules' },
           { label: 'Sentiments', route: '/admin/sentiments', icon: 'sentiments' },
           { label: 'Emotion models', route: '/admin/emotion-models', icon: 'rules' },
@@ -36,6 +37,7 @@ export class WorkspaceNavbar {
         ]
       : [
           { label: 'Overview', route: '/user', icon: 'overview', exact: true },
+          { label: 'Word lookup', route: '/user/word-lookup', icon: 'documents' },
           { label: 'Writing studio', route: '/user/editor', icon: 'editor' },
           { label: 'My documents', route: '/user/history', icon: 'documents' },
         ],
