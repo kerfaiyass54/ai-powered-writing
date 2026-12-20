@@ -1,5 +1,8 @@
 server:
   port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
 spring:
   application:
     name: users-service
@@ -17,6 +20,14 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+security:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:900}
+  bootstrap-admin:
+    name: ${BOOTSTRAP_ADMIN_NAME:}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
 management:
   endpoints:
     web:
