@@ -4,16 +4,18 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.http.HttpStatus;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/performance/events")
 public class PerformanceController {
     private final PerformanceEventRepository repository;
     public PerformanceController(PerformanceEventRepository repository) { this.repository=repository; }
-    @GetMapping public List<PerformanceEvent> recent() {
+    @GetMapping @Cacheable("recent-performance-events") public List<PerformanceEvent> recent() {
         return repository.findTop100ByOrderByRecordedAtDesc();
     }
-    @PostMapping @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping @ResponseStatus(HttpStatus.CREATED) @CacheEvict(value = "recent-performance-events", allEntries = true)
     public PerformanceEvent record(@Valid @RequestBody EventRequest request) {
         return repository.save(new PerformanceEvent(request.operation(), request.durationMs()));
     }
