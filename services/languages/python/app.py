@@ -1,5 +1,7 @@
 import json
 import os
+from datetime import datetime, timezone
+from uuid import uuid4
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -10,6 +12,7 @@ ES_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200")
 INDEX = os.getenv("ELASTICSEARCH_INDEX", "language-texts")
 DOCUMENT_INDEX = os.getenv("LANGUAGE_DOCUMENT_INDEX", INDEX)
 TERM_INDEX = os.getenv("LANGUAGE_TERM_INDEX", "language-terms")
+TRANSLATION_INDEX = os.getenv("TRANSLATION_HISTORY_INDEX", "language-translations")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 AGENT_MODEL = os.getenv("LANGUAGE_AGENT_MODEL", "gpt-4o-mini")
 AGENT_BASE_URL = os.getenv("LANGUAGE_AGENT_BASE_URL", "https://api.openai.com/v1").rstrip("/")
@@ -51,6 +54,7 @@ class TranslationRequest(BaseModel):
     sourceLanguageId: str = Field(min_length=1, max_length=128)
     targetLanguageId: str = Field(min_length=1, max_length=128)
     tone: str = Field(default="natural", max_length=80)
+    userId: str | None = Field(default=None, max_length=128)
 
 
 @app.post("/translate")
@@ -119,6 +123,20 @@ async def translate(payload: TranslationRequest):
         raise HTTPException(status_code=502, detail="Translation agent returned invalid JSON") from None
     if not translated:
         raise HTTPException(status_code=502, detail="Translation agent returned empty text")
+    history_id = None
+    if payload.userId and payload.userId.strip():
+        history_id = str(uuid4())
+        record = {
+            "id": history_id,
+            "userId": payload.userId.strip(),
+            "sourceLanguageId": payload.sourceLanguageId,
+            "targetLanguageId": payload.targetLanguageId,
+            "sourceText": payload.text,
+            "translatedText": translated,
+            "notes": notes if isinstance(notes, list) else [],
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+        }
+        await client.index(index=TRANSLATION_INDEX, id=history_id, document=record, refresh="wait_for")
     return {
         "translatedText": translated,
         "notes": notes if isinstance(notes, list) else [],
@@ -126,4 +144,5 @@ async def translate(payload: TranslationRequest):
         "targetLanguageId": payload.targetLanguageId,
         "referencesUsed": len(references),
         "termsUsed": len(terms),
+        "historyId": history_id,
     }
