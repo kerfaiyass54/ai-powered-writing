@@ -46,7 +46,7 @@ public class ServiceProxyController {
             default -> null;
         };
         if (base == null) return Mono.just(ResponseEntity.notFound().build());
-        URI target = URI.create(base + path.substring("/api".length()) + (exchange.getRequest().getURI().getRawQuery() == null ? "" : "?" + exchange.getRequest().getURI().getRawQuery()));
+        URI target = URI.create(base + path + (exchange.getRequest().getURI().getRawQuery() == null ? "" : "?" + exchange.getRequest().getURI().getRawQuery()));
         HttpMethod method = exchange.getRequest().getMethod();
         WebClient.RequestBodySpec request = client.method(method).uri(target);
         exchange.getRequest().getHeaders().forEach((name, values) -> { if (!HOP_BY_HOP.contains(name.toLowerCase())) request.header(name, values.toArray(String[]::new)); });
