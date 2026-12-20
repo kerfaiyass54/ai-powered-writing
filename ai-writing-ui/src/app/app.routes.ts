@@ -6,6 +6,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/user-features/user-features').then((m) => m.UserFeatures),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./pages/user-features/user-home').then((m) => m.UserHome) },
+      { path: 'word-lookup', loadComponent: () => import('./pages/user-features/user-word-lookup').then((m) => m.UserWordLookup) },
       { path: 'editor', loadComponent: () => import('./pages/user-features/user-editor').then((m) => m.UserEditor) },
       { path: 'history', loadComponent: () => import('./pages/user-features/user-history').then((m) => m.UserHistory) },
     ],
