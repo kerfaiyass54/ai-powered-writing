@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from aiokafka import AIOKafkaConsumer
 from aiokafka.structs import OffsetAndMetadata, TopicPartition
 from elasticsearch import AsyncElasticsearch
+import httpx
 
 from grammar_service.corrections.agent import GrammarCorrectionAgent
 
@@ -45,7 +46,33 @@ async def consume_correction_requests(stop: asyncio.Event) -> None:
                     try:
                         request = message.value
                         mistakes = await agent.correct(request["content"])
+                        language_mistakes = []
+                        language_id = request.get("language_id")
+                        proofread_url = os.getenv("LANGUAGE_PROOFREAD_URL", "")
+                        if language_id and proofread_url:
+                            try:
+                                async with httpx.AsyncClient(timeout=60) as session:
+                                    proofread_response = await session.post(
+                                        proofread_url,
+                                        json={"text": request["content"], "languageId": language_id},
+                                    )
+                                    proofread_response.raise_for_status()
+                                    proofread_payload = proofread_response.json()
+                                    language_mistakes = proofread_payload.get("mistakes", [])
+                                    if not isinstance(language_mistakes, list):
+                                        language_mistakes = []
+                            except Exception:
+                                logger.exception("Language proofreading failed; keeping grammar result")
+                        combined_mistakes = mistakes + [
+                            {**item, "source": "language-agent"} for item in language_mistakes
+                            if isinstance(item, dict)
+                        ]
                         result = {
+                            "language_id": language_id,
+                            "language_mistakes": language_mistakes,
+                            "language_mistake_count": len(language_mistakes),
+                            "all_mistakes": combined_mistakes,
+                            "all_mistake_count": len(combined_mistakes),
                             "request_id": request["request_id"],
                             "text_id": request["text_id"],
                             "creator_id": request["creator_id"],
