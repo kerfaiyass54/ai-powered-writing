@@ -164,178 +164,79 @@ async def get_translation(record_id: str, userId: str):
     try:
         result = await client.get(index=TRANSLATION_INDEX, id=record_id)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Translation not found") from None
-    if result["_source"].get("userId") != userId:
-        raise HTTPException(status_code=404, detail="Translation not found")
-    return result["_source"]
+        raise HTTPException(status_code=404, detail="Document not found")
 
 
-@app.put("/translations/{record_id}")
-async def update_translation(record_id: str, payload: TranslationRecord):
-    try:
-        existing = await client.get(index=TRANSLATION_INDEX, id=record_id)
-    except NotFoundError:
-        raise HTTPException(status_code=404, detail="Translation not found") from None
-    if existing["_source"].get("userId") != payload.userId:
-        raise HTTPException(status_code=404, detail="Translation not found")
-    record = payload.model_dump()
-    record.update({"id": record_id, "createdAt": existing["_source"].get("createdAt"), "updatedAt": datetime.now(timezone.utc).isoformat()})
-    await client.index(index=TRANSLATION_INDEX, id=record_id, document=record, refresh="wait_for")
-    return record
-
-
-@app.delete("/translations/{record_id}", status_code=204)
-async def delete_translation(record_id: str, userId: str):
-    try:
-        existing = await client.get(index=TRANSLATION_INDEX, id=record_id)
-    except NotFoundError:
-        raise HTTPException(status_code=404, detail="Translation not found") from None
-    if existing["_source"].get("userId") != userId:
-        raise HTTPException(status_code=404, detail="Translation not found")
-    await client.delete(index=TRANSLATION_INDEX, id=record_id, refresh="wait_for")
-    return None
-class TranslationRequest(BaseModel):
+class ProofreadRequest(BaseModel):
     text: str = Field(min_length=1, max_length=20000)
-    sourceLanguageId: str = Field(min_length=1, max_length=128)
-    targetLanguageId: str = Field(min_length=1, max_length=128)
-    tone: str = Field(default="natural", max_length=80)
-    userId: str | None = Field(default=None, max_length=128)
+    languageId: str = Field(min_length=1, max_length=128)
 
 
-@app.post("/translate")
-async def translate(payload: TranslationRequest):
+@app.post("/proofread")
+async def proofread(payload: ProofreadRequest):
     if not OPENAI_API_KEY:
-        raise HTTPException(status_code=503, detail="Translation agent is not configured")
-    context_result = await client.search(
-        index=DOCUMENT_INDEX,
-        query={
-            "bool": {
-                "must": [{"match": {"content": payload.text}}],
-                "filter": [{"term": {"languageId.keyword": payload.targetLanguageId}}],
-            }
-        },
-        size=5,
-    )
-    term_result = await client.search(
-        index=TERM_INDEX,
-        query={
-            "bool": {
-                "must": [{"multi_match": {"query": payload.text, "fields": ["meaning", "synonym"]}}],
-                "filter": [{"term": {"languageId.keyword": payload.targetLanguageId}}],
-            }
-        },
-        size=10,
-    )
-    references = [
-        {"title": hit["_source"].get("title", "Reference"), "content": hit["_source"].get("content", "")}
-        for hit in context_result["hits"]["hits"]
-    ]
-    terms = [hit["_source"] for hit in term_result["hits"]["hits"]]
+        raise HTTPException(status_code=503, detail="Proofreading agent is not configured")
     prompt = (
-        "Translate the text accurately. Use the supplied terminology and references "
-        "when relevant, preserve names and formatting, and do not add explanations "
-        "unless needed to resolve ambiguity. Return JSON with translatedText and "
-        "notes (an array of short strings). Do not claim certainty where the context "
-        "is ambiguous.\n"
-        f"Source language id: {payload.sourceLanguageId}\n"
-        f"Target language id: {payload.targetLanguageId}\n"
-        f"Tone: {payload.tone}\n"
-        f"Reference documents: {json.dumps(references, ensure_ascii=False)}\n"
-        f"Terminology: {json.dumps(terms, ensure_ascii=False)}\n"
-        f"Text: {payload.text}"
+        "Review the supplied text in the specified language. Identify only clear "
+        "language issues: spelling, grammar, punctuation, word choice, agreement, "
+        "and sentence order/structure. Preserve the author's meaning and style. "
+        "Do not rewrite merely for preference. Return JSON with correctedText and "
+        "mistakes. Each mistake must contain category, original, suggestion, "
+        "explanation, and start/end character offsets in the original text. "
+        "If there are no mistakes, return the original text and an empty array.\n"
+        f"Language id: {payload.languageId}\nText:\n{payload.text}"
     )
     async with httpx.AsyncClient(timeout=60) as session:
-    first = hits[0]["_source"]
-    return {
-        "id": document_id,
-        "languageId": first["languageId"],
-        "title": first["title"],
-        "source": first.get("source"),
-        "text": " ".join(hit["_source"]["content"] for hit in hits),
-    }
-
-
-@app.post("/rag/search")
-async def retrieve_context(payload: SearchInput):
-    result = await client.search(
-        index=DOCUMENT_INDEX,
-        query={
-            "bool": {
-                "must": [{"match": {"content": payload.query}}],
-                "filter": [{"term": {"languageId.keyword": payload.languageId}}],
-            }
-        },
-        size=payload.limit,
-    )
-    return {
-        "results": [
-            {
-                "documentId": hit["_source"]["documentId"],
-                "title": hit["_source"]["title"],
-                "source": hit["_source"].get("source"),
-                "content": hit["_source"]["content"],
-                "score": hit["_score"],
-            }
-            for hit in result["hits"]["hits"]
-        ]
-    }
-
-
-async def extract_candidates(language_id: str, document: dict, limit: int) -> list[dict]:
-    if not OPENAI_API_KEY:
-        raise HTTPException(status_code=503, detail="OPENAI_API_KEY is required for automatic term extraction")
-    prompt = (
-        "Extract up to the requested number of useful vocabulary or domain terms "
-        "from the document. Return only a JSON array. Each item must have "
-        "meaning (string), synonym (array of strings), examples (array of strings). "
-        "Do not invent unsupported meanings or examples.\n"
-        f"Language id: {language_id}\nMaximum terms: {limit}\n"
-        f"Document title: {document['title']}\nText:\n{document['text'][:16000]}"
-    )
-    async with httpx.AsyncClient(timeout=45) as session:
         response = await session.post(
             f"{AGENT_BASE_URL}/chat/completions",
             headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
             json={
                 "model": AGENT_MODEL,
-                "temperature": 0.2,
+                "temperature": 0.1,
                 "messages": [
-                    {"role": "system", "content": "You are a professional translation assistant. Return valid JSON only."},
+                    {"role": "system", "content": "You are a careful language proofreader. Return valid JSON only."},
                     {"role": "user", "content": prompt},
                 ],
             },
         )
     if response.is_error:
-        raise HTTPException(status_code=502, detail="Translation provider failed")
+        raise HTTPException(status_code=502, detail="Proofreading provider failed")
     raw = response.json()["choices"][0]["message"]["content"]
     try:
         result = json.loads(raw)
-        translated = str(result["translatedText"]).strip()
-        notes = result.get("notes", [])
-    except (KeyError, TypeError, json.JSONDecodeError):
-        raise HTTPException(status_code=502, detail="Translation agent returned invalid JSON") from None
-    if not translated:
-        raise HTTPException(status_code=502, detail="Translation agent returned empty text")
-    history_id = None
-    if payload.userId and payload.userId.strip():
-        history_id = str(uuid4())
-        record = {
-            "id": history_id,
-            "userId": payload.userId.strip(),
-            "sourceLanguageId": payload.sourceLanguageId,
-            "targetLanguageId": payload.targetLanguageId,
-            "sourceText": payload.text,
-            "translatedText": translated,
-            "notes": notes if isinstance(notes, list) else [],
-            "createdAt": datetime.now(timezone.utc).isoformat(),
-        }
-        await client.index(index=TRANSLATION_INDEX, id=history_id, document=record, refresh="wait_for")
+        corrected = str(result["correctedText"])
+        mistakes = result["mistakes"]
+        if not isinstance(mistakes, list):
+            raise ValueError("mistakes must be a list")
+        normalized = []
+        for mistake in mistakes:
+            if not isinstance(mistake, dict):
+                continue
+            category = str(mistake.get("category", "grammar"))
+            if category not in {"spelling", "grammar", "punctuation", "word-choice", "sentence-order", "style"}:
+                category = "grammar"
+            original = str(mistake.get("original", ""))
+            suggestion = str(mistake.get("suggestion", ""))
+            start = int(mistake.get("start", 0))
+            end = int(mistake.get("end", 0))
+            if not original or not suggestion or start < 0 or end <= start or end > len(payload.text):
+                continue
+            if payload.text[start:end] != original:
+                continue
+            normalized.append({
+                "category": category,
+                "original": original,
+                "suggestion": suggestion,
+                "explanation": str(mistake.get("explanation", "")),
+                "start": start,
+                "end": end,
+            })
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        raise HTTPException(status_code=502, detail="Proofreading agent returned invalid JSON") from None
     return {
-        "translatedText": translated,
-        "notes": notes if isinstance(notes, list) else [],
-        "sourceLanguageId": payload.sourceLanguageId,
-        "targetLanguageId": payload.targetLanguageId,
-        "referencesUsed": len(references),
-        "termsUsed": len(terms),
-        "historyId": history_id,
+        "languageId": payload.languageId,
+        "originalText": payload.text,
+        "correctedText": corrected,
+        "mistakes": normalized,
+        "mistakeCount": len(normalized),
     }
