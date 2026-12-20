@@ -1,0 +1,55 @@
+name: Language Service and UI
+on:
+  pull_request:
+    paths:
+      - "services/languages/**"
+      - "ai-writing-ui/src/app/**"
+      - "ai-writing-ui/package*.json"
+      - "docker-compose.yml"
+      - ".github/workflows/languages-service.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/languages/**"
+      - "ai-writing-ui/src/app/**"
+      - "ai-writing-ui/package*.json"
+      - "docker-compose.yml"
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
+      - name: Test Language Service
+        working-directory: services/languages
+        run: gradle test
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m compileall -q services/languages/python
+  angular:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ai-writing-ui/package-lock.json
+      - name: Install dependencies
+        working-directory: ai-writing-ui
+        run: npm ci
+      - name: Build Angular application
+        working-directory: ai-writing-ui
+        run: npm run build
