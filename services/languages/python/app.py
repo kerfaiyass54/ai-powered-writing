@@ -1,11 +1,16 @@
+import json
 import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from elasticsearch import AsyncElasticsearch, NotFoundError
+import httpx
 
 ES_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200")
 INDEX = os.getenv("ELASTICSEARCH_INDEX", "language-texts")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+AGENT_MODEL = os.getenv("LANGUAGE_AGENT_MODEL", "gpt-4o-mini")
+AGENT_BASE_URL = os.getenv("LANGUAGE_AGENT_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 client: AsyncElasticsearch | None = None
 
 @asynccontextmanager
@@ -37,3 +42,70 @@ async def get_text(document_id: str):
         return result["_source"]
     except NotFoundError:
         raise HTTPException(status_code=404, detail="Document not found")
+
+
+class ProofreadRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+    languageId: str = Field(min_length=1, max_length=128)
+
+
+@app.post("/proofread")
+async def proofread(payload: ProofreadRequest):
+    if not OPENAI_API_KEY:
+        raise HTTPException(status_code=503, detail="Proofreading agent is not configured")
+    prompt = (
+        "Review the supplied text in the specified language. Identify only clear "
+        "language issues: spelling, grammar, punctuation, word choice, agreement, "
+        "and sentence order/structure. Preserve the author's meaning and style. "
+        "Do not rewrite merely for preference. Return JSON with correctedText and "
+        "mistakes. Each mistake must contain category, original, suggestion, "
+        "explanation, and start/end character offsets in the original text. "
+        "If there are no mistakes, return the original text and an empty array.\n"
+        f"Language id: {payload.languageId}\nText:\n{payload.text}"
+    )
+    async with httpx.AsyncClient(timeout=60) as session:
+        response = await session.post(
+            f"{AGENT_BASE_URL}/chat/completions",
+            headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
+            json={
+                "model": AGENT_MODEL,
+                "temperature": 0.1,
+                "messages": [
+                    {"role": "system", "content": "You are a careful language proofreader. Return valid JSON only."},
+                    {"role": "user", "content": prompt},
+                ],
+            },
+        )
+    if response.is_error:
+        raise HTTPException(status_code=502, detail="Proofreading provider failed")
+    raw = response.json()["choices"][0]["message"]["content"]
+    try:
+        result = json.loads(raw)
+        corrected = str(result["correctedText"])
+        mistakes = result["mistakes"]
+        if not isinstance(mistakes, list):
+            raise ValueError("mistakes must be a list")
+        normalized = []
+        for mistake in mistakes:
+            if not isinstance(mistake, dict):
+                continue
+            category = str(mistake.get("category", "grammar"))
+            if category not in {"spelling", "grammar", "punctuation", "word-choice", "sentence-order", "style"}:
+                category = "grammar"
+            normalized.append({
+                "category": category,
+                "original": str(mistake.get("original", "")),
+                "suggestion": str(mistake.get("suggestion", "")),
+                "explanation": str(mistake.get("explanation", "")),
+                "start": max(0, int(mistake.get("start", 0))),
+                "end": max(0, int(mistake.get("end", 0))),
+            })
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        raise HTTPException(status_code=502, detail="Proofreading agent returned invalid JSON") from None
+    return {
+        "languageId": payload.languageId,
+        "originalText": payload.text,
+        "correctedText": corrected,
+        "mistakes": normalized,
+        "mistakeCount": len(normalized),
+    }
