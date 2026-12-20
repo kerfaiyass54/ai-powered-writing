@@ -79,12 +79,14 @@ services:
       KAFKA_CORRECTION_REQUEST_TOPIC: text.correction.request
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GRAMMAR_CORRECTION_MODEL: ${GRAMMAR_CORRECTION_MODEL:-gpt-4o-mini}
+      LANGUAGE_PROOFREAD_URL: http://languages-python:8000/proofread
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
     ports: ["127.0.0.1:8004:8004"]
     depends_on:
       mongodb: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
+      languages-python: {condition: service_started}
     networks: [backend]
   languages-java:
     build:
