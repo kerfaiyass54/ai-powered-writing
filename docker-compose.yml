@@ -150,7 +150,7 @@ services:
   redis:
     image: redis:8.4-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lfu"]
     ports: ["127.0.0.1:6379:6379"]
     volumes: [redis_data:/data]
     networks: [backend]
