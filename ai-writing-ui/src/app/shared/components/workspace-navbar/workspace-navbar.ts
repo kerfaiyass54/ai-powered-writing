@@ -35,6 +35,7 @@ export class WorkspaceNavbar {
         ]
       : [
           { label: 'Overview', route: '/user', icon: 'overview', exact: true },
+          { label: 'Translate', route: '/user/translate', icon: 'editor' },
           { label: 'Writing studio', route: '/user/editor', icon: 'editor' },
           { label: 'My documents', route: '/user/history', icon: 'documents' },
         ],
