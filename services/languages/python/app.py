@@ -92,13 +92,21 @@ async def proofread(payload: ProofreadRequest):
             category = str(mistake.get("category", "grammar"))
             if category not in {"spelling", "grammar", "punctuation", "word-choice", "sentence-order", "style"}:
                 category = "grammar"
+            original = str(mistake.get("original", ""))
+            suggestion = str(mistake.get("suggestion", ""))
+            start = int(mistake.get("start", 0))
+            end = int(mistake.get("end", 0))
+            if not original or not suggestion or start < 0 or end <= start or end > len(payload.text):
+                continue
+            if payload.text[start:end] != original:
+                continue
             normalized.append({
                 "category": category,
-                "original": str(mistake.get("original", "")),
-                "suggestion": str(mistake.get("suggestion", "")),
+                "original": original,
+                "suggestion": suggestion,
                 "explanation": str(mistake.get("explanation", "")),
-                "start": max(0, int(mistake.get("start", 0))),
-                "end": max(0, int(mistake.get("end", 0))),
+                "start": start,
+                "end": end,
             })
     except (KeyError, TypeError, ValueError, json.JSONDecodeError):
         raise HTTPException(status_code=502, detail="Proofreading agent returned invalid JSON") from None
