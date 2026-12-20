@@ -91,3 +91,18 @@ estimates of emotions expressed in text, not definitive claims about a writer's
 internal state. The model-management endpoints are intended for the local
 development stack; add administrator authentication before exposing them
 outside a trusted local environment.
+
+# Language-aware corrections
+
+The correction request endpoint accepts an optional `languageId` query
+parameter. When provided, the Grammar Service can call the Language Service
+proofreading agent and include its language-specific findings in the correction
+result. Configure `LANGUAGE_PROOFREAD_URL` in the Grammar Service environment.
+
+
+## Language-aware corrections
+
+The correction request endpoint accepts an optional `languageId` query
+parameter. When provided, the Grammar Service can call the Language Service
+proofreading agent and include its language-specific findings in the correction
+result. Configure `LANGUAGE_PROOFREAD_URL` in the Grammar Service environment.
