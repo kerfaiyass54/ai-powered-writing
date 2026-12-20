@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:8088}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
+security:
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: ${JWT_ISSUER:ai-powered-writing-users}
+gateway:
+  routes:
+    users: ${USERS_SERVICE_URL:http://users-service:8080}
+    languages: ${LANGUAGES_SERVICE_URL:http://languages-java:8081}
+    performance: ${PERFORMANCE_SERVICE_URL:http://performance-service:8082}
+    text: ${TEXT_SERVICE_URL:http://text-service:8003}
+    grammar: ${GRAMMAR_SERVICE_URL:http://grammar-service:8004}
+    keyboard: ${KEYBOARD_SERVICE_URL:http://keyboard-service:8005}
+  idempotency:
+    ttl: ${IDEMPOTENCY_TTL:24h}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
