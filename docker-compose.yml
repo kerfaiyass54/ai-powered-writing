@@ -86,6 +86,31 @@ services:
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
     networks: [backend]
+  languages-java:
+    build:
+      context: ./services/languages
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_URIS: http://elasticsearch:9200
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    networks: [backend]
+  languages-python:
+    build:
+      context: ./services/languages/python
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      LANGUAGE_API_URL: http://languages-java:8081/api
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LANGUAGE_AGENT_MODEL: ${LANGUAGE_AGENT_MODEL:-gpt-4o-mini}
+      LANGUAGE_AGENT_BASE_URL: ${LANGUAGE_AGENT_BASE_URL:-https://api.openai.com/v1}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+      languages-java: {condition: service_started}
+    networks: [backend]
   logstash:
     image: docker.elastic.co/logstash/logstash:9.2.3
     restart: unless-stopped
