@@ -28,6 +28,7 @@ export class WorkspaceNavbar {
           { label: 'Users', route: '/admin/users', icon: 'users' },
           { label: 'Content', route: '/admin/content', icon: 'content' },
           { label: 'Texts', route: '/admin/texts', icon: 'texts' },
+          { label: 'Language RAG', route: '/admin/language-rag', icon: 'rules' },
           { label: 'Language terms', route: '/admin/language-terms', icon: 'rules' },
           { label: 'Languages', route: '/admin/languages', icon: 'rules' },
           { label: 'Sentiments', route: '/admin/sentiments', icon: 'sentiments' },

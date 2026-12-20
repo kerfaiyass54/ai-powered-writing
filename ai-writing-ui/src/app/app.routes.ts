@@ -21,6 +21,7 @@ export const routes: Routes = [
       { path: 'texts', loadComponent: () => import('./pages/admin-features/admin-texts').then((m) => m.AdminTexts) },
       { path: 'texts/new', loadComponent: () => import('./pages/admin-features/admin-text-create').then((m) => m.AdminTextCreate) },
       { path: 'texts/:id', loadComponent: () => import('./pages/admin-features/admin-text-detail').then((m) => m.AdminTextDetail) },
+      { path: 'language-rag', loadComponent: () => import('./pages/admin-features/admin-language-rag').then((m) => m.AdminLanguageRag) },
       { path: 'language-terms', loadComponent: () => import('./pages/admin-features/admin-language-terms').then((m) => m.AdminLanguageTerms) },
       { path: 'languages', loadComponent: () => import('./pages/admin-features/admin-languages').then((m) => m.AdminLanguages) },
       { path: 'sentiments', loadComponent: () => import('./pages/admin-features/admin-sentiments').then((m) => m.AdminSentiments) },
