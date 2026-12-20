@@ -36,6 +36,7 @@ export class WorkspaceNavbar {
         ]
       : [
           { label: 'Overview', route: '/user', icon: 'overview', exact: true },
+          { label: 'Word lookup', route: '/user/word-lookup', icon: 'documents' },
           { label: 'Writing studio', route: '/user/editor', icon: 'editor' },
           { label: 'My documents', route: '/user/history', icon: 'documents' },
         ],
