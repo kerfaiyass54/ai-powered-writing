@@ -6,7 +6,6 @@ on:
       - "ai-writing-ui/src/app/**"
       - "ai-writing-ui/package*.json"
       - "docker-compose.yml"
-      - "docker-compose.yml"
       - ".github/workflows/languages-service.yml"
   push:
     branches: [main]
@@ -14,6 +13,7 @@ on:
       - "services/languages/**"
       - "ai-writing-ui/src/app/**"
       - "ai-writing-ui/package*.json"
+      - "docker-compose.yml"
 jobs:
   java:
     runs-on: ubuntu-latest
