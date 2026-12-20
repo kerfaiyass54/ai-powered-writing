@@ -16,7 +16,7 @@ export class AdminLanguageTerms implements OnInit{
  ngOnInit(){this.api.languages().subscribe({next:v=>{this.languages=v;if(v.length){this.languageId=v[0].id;this.load();}},error:()=>this.error='Could not load languages.'});}
  load(){this.loading=true;this.api.list(this.languageId).subscribe({next:v=>{this.terms=v;this.loading=false;},error:()=>{this.error='Could not load terms.';this.loading=false;}});}
  languageName(id:string){return this.languages.find(l=>l.id===id)?.name??id;}
- open(t?:LanguageTerm){this.editing=t??null;this.form={languageId:t?.languageId??this.languageId||this.languages[0]?.id??'',meaning:t?.meaning??''};this.synonyms=t?.synonym.join(', ')??'';this.examples=t?.examples.join('\n')??'';this.dialog=true;}
+ open(t?:LanguageTerm){this.editing=t??null;this.form={languageId:t?.languageId ?? (this.languageId || this.languages[0]?.id || ''),meaning:t?.meaning??''};this.synonyms=t?.synonym.join(', ')??'';this.examples=t?.examples.join('\n')??'';this.dialog=true;}
  save(){this.saving=true;const v={...this.form,synonym:this.synonyms.split(',').map(x=>x.trim()).filter(Boolean),examples:this.examples.split('\n').map(x=>x.trim()).filter(Boolean)};const call=this.editing?this.api.update(this.editing.id,v):this.api.create(v);call.subscribe({next:()=>{this.dialog=false;this.saving=false;this.load();},error:()=>{this.error='Could not save term.';this.saving=false;}});}
  remove(t:LanguageTerm){if(confirm('Delete this term?'))this.api.delete(t.id).subscribe({next:()=>this.load(),error:()=>this.error='Could not delete term.'});}
 }
