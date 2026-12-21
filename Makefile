@@ -14,7 +14,7 @@ format-java:
 	find services -name '*.java' -print0 | xargs -0 google-java-format --replace
 
 format-check:
-	ruff format --check services
+	ruff format --check services scripts
 	ruff check services scripts
 	cd ai-writing-ui && npm run format:check
 	find services -name '*.java' -print0 | xargs -0 google-java-format --dry-run --set-exit-if-changed
