@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from aiokafka import AIOKafkaProducer
@@ -6,9 +7,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pymongo import AsyncMongoClient
+from redis.asyncio import Redis
 
 from text_service.api.v1.router import api_router
 from text_service.core.config import get_settings
+from text_service.infrastructure.cache.redis_response_cache import RedisResponseCacheMiddleware
 from text_service.infrastructure.messaging.kafka_correction_publisher import KafkaCorrectionPublisher
 from text_service.infrastructure.persistence.mongo_text_repository import MongoTextRepository
 from text_service.infrastructure.search.elasticsearch_conversation_repository import ElasticsearchConversationRepository
@@ -20,11 +23,18 @@ async def lifespan(app: FastAPI):
     mongo = AsyncMongoClient(settings.mongodb_url)
     elasticsearch = AsyncElasticsearch(settings.elasticsearch_url)
     producer = AIOKafkaProducer(bootstrap_servers=settings.kafka_bootstrap_servers)
+    redis = Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"), decode_responses=True)
     try:
         await mongo.admin.command("ping")
         if not await elasticsearch.ping():
             raise RuntimeError("Elasticsearch health check failed")
         await producer.start()
+        # Redis is an optimization: the service remains available if the cache is down.
+        try:
+            await redis.ping()
+            app.state.redis_client = redis
+        except Exception:
+            app.state.redis_client = None
 
         database = mongo[settings.mongodb_database]
         text_repository = MongoTextRepository(database[settings.mongodb_text_collection])
@@ -59,6 +69,7 @@ async def lifespan(app: FastAPI):
         await producer.stop()
         await elasticsearch.close()
         await mongo.close()
+        await redis.aclose()
 
 
 def create_app() -> FastAPI:
@@ -68,6 +79,7 @@ def create_app() -> FastAPI:
         description="Text, sentiment, draft, prediction and correction APIs with MongoDB persistence and Elasticsearch conversation search.",
         version="1.2.0", lifespan=lifespan,
     )
+    application.add_middleware(RedisResponseCacheMiddleware, ttl_seconds=30)
     allowed_origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
     application.add_middleware(
         CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True,
