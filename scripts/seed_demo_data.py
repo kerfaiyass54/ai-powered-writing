@@ -20,7 +20,7 @@ from elasticsearch import Elasticsearch, helpers
 from pymongo import MongoClient, ReplaceOne
 
 NOW = datetime.now(timezone.utc)
-COUNT = 50
+COUNT = 60
 USER_ID_START = 90001
 PASSWORD_HASH = os.getenv("DEMO_PASSWORD_BCRYPT_HASH", "")
 MONGO_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
