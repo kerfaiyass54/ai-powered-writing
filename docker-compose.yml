@@ -149,6 +149,20 @@ services:
       elasticsearch: {condition: service_healthy}
       languages-java: {condition: service_started}
     networks: [backend]
+  performance-service:
+    build:
+      context: ./services/performance
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/performance?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      mongodb: {condition: service_healthy}
+      redis: {condition: service_started}
+    networks: [backend]
   logstash:
     image: docker.elastic.co/logstash/logstash:9.2.3
     restart: unless-stopped
