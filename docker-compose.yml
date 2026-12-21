@@ -52,6 +52,9 @@ services:
       DATABASE_URL: jdbc:postgresql://postgres:5432/users
       DATABASE_USERNAME: ${POSTGRES_USER:-app}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 bytes in .env}
       JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-900}
       BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-}
@@ -60,6 +63,7 @@ services:
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       postgres: {condition: service_healthy}
+      redis: {condition: service_started}
     networks: [backend]
   api-gateway:
     build:
@@ -87,6 +91,7 @@ services:
     environment:
       MONGODB_URL: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/?authSource=admin
       MONGODB_DATABASE: ai_writing
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0
       ELASTICSEARCH_URL: http://elasticsearch:9200
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_CORRECTION_REQUEST_TOPIC: text.correction.request
@@ -101,6 +106,7 @@ services:
       mongodb: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
+      redis: {condition: service_started}
     networks: [backend]
   grammar-service:
     build:
@@ -109,6 +115,7 @@ services:
     environment:
       MONGODB_URL: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/?authSource=admin
       MONGODB_DATABASE: ai_writing
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0
       ELASTICSEARCH_URL: http://elasticsearch:9200
       ELASTICSEARCH_CORRECTIONS_INDEX: text-corrections
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -122,6 +129,7 @@ services:
       mongodb: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
+      redis: {condition: service_started}
       languages-python: {condition: service_started}
     networks: [backend]
   languages-java:
@@ -130,9 +138,13 @@ services:
     restart: unless-stopped
     environment:
       ELASTICSEARCH_URIS: http://elasticsearch:9200
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
     ports: ["127.0.0.1:8081:8081"]
     depends_on:
       elasticsearch: {condition: service_healthy}
+      redis: {condition: service_started}
     networks: [backend]
   languages-python:
     build:
