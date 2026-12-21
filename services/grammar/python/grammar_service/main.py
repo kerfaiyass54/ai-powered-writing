@@ -30,7 +30,7 @@ async def lifespan(app: FastAPI):
     rag_jobs = RAGJobService(client[MONGODB_DATABASE]["grammar_rag_jobs"])
     await rag_jobs.ensure_indexes()
 
-    redis = Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"), decode_responses=True)
+    redis = Redis(host=os.getenv("REDIS_HOST", "localhost"), port=int(os.getenv("REDIS_PORT", "6379")), password=os.getenv("REDIS_PASSWORD") or None, decode_responses=True)
     try:
         await redis.ping()
         app.state.redis_client = redis
