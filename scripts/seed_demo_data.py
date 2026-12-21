@@ -262,6 +262,7 @@ def seed_elasticsearch(client: Elasticsearch, user_records: list[dict[str, Any]]
     language_documents = [
         {
             "id": f"demo-language-document-{index + 1:03d}",
+            "documentId": f"demo-language-document-{index + 1:03d}",
             "languageId": language_records[index]["id"],
             "title": f"Demo language reference {index + 1:03d}",
             "source": "synthetic://ai-writing/demo-language-reference",
