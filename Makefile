@@ -3,8 +3,8 @@
 format: format-python format-ui format-java
 
 format-python:
-	ruff format services
-	ruff check --fix services
+	ruff format services scripts
+	ruff check --fix services scripts
 
 format-ui:
 	cd ai-writing-ui && npm run format
@@ -15,6 +15,6 @@ format-java:
 
 format-check:
 	ruff format --check services
-	ruff check services
+	ruff check services scripts
 	cd ai-writing-ui && npm run format:check
 	find services -name '*.java' -print0 | xargs -0 google-java-format --dry-run --set-exit-if-changed
