@@ -3,6 +3,8 @@ package com.aiwriting.languages;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,22 +18,26 @@ public class LanguageController {
     }
 
     @GetMapping
+    @Cacheable("languages")
     public List<Language> list() {
         return (List<Language>) repository.findAll();
     }
 
     @GetMapping("/{id}")
+    @Cacheable(value = "languages", key = "'id:' + #id")
     public ResponseEntity<Language> get(@PathVariable String id) {
         return repository.findById(id).map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/search")
+    @Cacheable(value = "languages", key = "'search:' + #name.toLowerCase()")
     public List<Language> search(@RequestParam String name) {
         return repository.findByNameContaining(name);
     }
 
     @PostMapping
+    @CacheEvict(value = "languages", allEntries = true)
     public ResponseEntity<?> create(@RequestBody Language language) {
         if (language.getName() == null || language.getName().isBlank()
                 || language.getCode() == null || language.getCode().isBlank()
@@ -48,6 +54,7 @@ public class LanguageController {
     }
 
     @PutMapping("/{id}")
+    @CacheEvict(value = "languages", allEntries = true)
     public ResponseEntity<?> update(@PathVariable String id, @RequestBody Language input) {
         if (input.getName() == null || input.getName().isBlank()
                 || input.getCode() == null || input.getCode().isBlank()
@@ -63,6 +70,7 @@ public class LanguageController {
     }
 
     @DeleteMapping("/{id}")
+    @CacheEvict(value = "languages", allEntries = true)
     public ResponseEntity<Void> delete(@PathVariable String id) {
         if (!repository.existsById(id)) return ResponseEntity.notFound().build();
         repository.deleteById(id);
