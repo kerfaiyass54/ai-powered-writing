@@ -6,12 +6,14 @@ from elasticsearch import AsyncElasticsearch
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo import AsyncMongoClient
+from redis.asyncio import Redis
 
 from grammar_service.api.v1.endpoints.grammar_rules import router
 from grammar_service.api.v1.endpoints.rag import router as rag_router
 from grammar_service.api.v1.endpoints.corrections import router as corrections_router
 from grammar_service.application.services.rag_job_service import RAGJobService
 from grammar_service.corrections.consumer import consume_correction_requests
+from grammar_service.infrastructure.cache.redis_response_cache import RedisResponseCacheMiddleware
 from grammar_service.infrastructure.persistence.mongo_grammar_rule_repository import MongoGrammarRuleRepository
 
 MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
@@ -28,6 +30,13 @@ async def lifespan(app: FastAPI):
     rag_jobs = RAGJobService(client[MONGODB_DATABASE]["grammar_rag_jobs"])
     await rag_jobs.ensure_indexes()
 
+    redis = Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"), decode_responses=True)
+    try:
+        await redis.ping()
+        app.state.redis_client = redis
+    except Exception:
+        app.state.redis_client = None
+
     corrections_es = AsyncElasticsearch(os.getenv("ELASTICSEARCH_URL", "http://localhost:9200"))
     await corrections_es.ping()
     app.state.corrections_es = corrections_es
@@ -40,9 +49,11 @@ async def lifespan(app: FastAPI):
         await consumer_task
         await corrections_es.close()
         await client.close()
+        await redis.aclose()
 
 
 app = FastAPI(title="Grammar Rules Service", version="1.1.0", lifespan=lifespan)
+app.add_middleware(RedisResponseCacheMiddleware, ttl_seconds=30)
 app.add_middleware(
     CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"], allow_headers=["*"],
