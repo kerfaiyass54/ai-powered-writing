@@ -74,4 +74,4 @@ Cross-store identifiers are logical references, not database-enforced foreign ke
 
 See README-LOCAL-STACK.md for environment setup. Install scripts/requirements.txt, set DEMO_PASSWORD_BCRYPT_HASH to a precomputed BCrypt hash, then run python scripts/seed_demo_data.py.
 
-The seeder is designed to insert at least 50 records per supported entity family. It never stores a plaintext password.
+The seeder is designed to insert 60 records per supported entity family. It never stores a plaintext password.
