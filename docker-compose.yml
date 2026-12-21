@@ -61,6 +61,25 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
     networks: [backend]
+  api-gateway:
+    build:
+      context: ./services/gateway
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 bytes in .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+      USERS_SERVICE_URL: http://users-service:8080
+      LANGUAGES_SERVICE_URL: http://languages-java:8081
+      PERFORMANCE_SERVICE_URL: http://performance-service:8082
+      TEXT_SERVICE_URL: http://text-service:8003
+      GRAMMAR_SERVICE_URL: http://grammar-service:8004
+    ports: ["127.0.0.1:8088:8088"]
+    depends_on:
+      redis: {condition: service_started}
+      users-service: {condition: service_started}
+    networks: [backend]
   text-service:
     build:
       context: ./services/text/python
@@ -150,7 +169,7 @@ services:
   redis:
     image: redis:8.4-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lfu"]
     ports: ["127.0.0.1:6379:6379"]
     volumes: [redis_data:/data]
     networks: [backend]
