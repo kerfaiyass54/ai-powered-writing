@@ -65,7 +65,7 @@ Cross-store identifiers are logical references, not database-enforced foreign ke
 ## Important implementation notes
 
 - Compose is a local-development topology. Elasticsearch security is disabled there; do not expose it to an untrusted network.
-- Gateway configuration includes a performance service URL, but root Compose does not start a performance-service container.
+- The local Compose stack includes the performance service on port 8082; it stores events in the separate MongoDB database named performance.
 - Keyboard and fine-tuning-guardrails scaffolding exist but are not active Compose services.
 - Cross-database references cannot be protected by foreign keys. Services must validate referenced identifiers and account for dependents on deletion.
 - Demo seeds are synthetic and deterministic. They are for local development only.
