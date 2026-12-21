@@ -10,6 +10,12 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/users}
     username: ${DATABASE_USERNAME:app}
     password: ${DATABASE_PASSWORD:change-me}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
   jpa:
     hibernate:
       ddl-auto: validate
