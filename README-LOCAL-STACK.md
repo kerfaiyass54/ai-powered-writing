@@ -21,4 +21,4 @@ Logstash TCP 5044, Redis 6379, Kafka 9092, Prometheus 9090, Grafana 3000.
 
 ## Architecture and demo data
 
-See [the architecture guide](docs/architecture.md) and [the branded system diagram](docs/architecture.svg). To add 50 linked synthetic records per persisted entity family, install the seeder dependencies and follow the instructions in the architecture guide. Set the database connection variables to match your local .env file and provide a BCrypt hash through DEMO_PASSWORD_BCRYPT_HASH; the seeder never accepts a plaintext password.
+See [the architecture guide](docs/architecture.md) and [the branded system diagram](docs/architecture.svg). To add 60 linked synthetic records per persisted entity family, install the seeder dependencies and follow the instructions in the architecture guide. Set the database connection variables to match your local .env file and provide a BCrypt hash through DEMO_PASSWORD_BCRYPT_HASH; the seeder never accepts a plaintext password.
