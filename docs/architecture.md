@@ -17,7 +17,7 @@ The diagram uses vendor logos from Simple Icons' public CDN. If external images 
 | Language intelligence | Python, FastAPI | Language RAG, proofread, translation history, AI agent calls | Elasticsearch; Java language API; model API |
 | Text | Python, FastAPI, Pydantic | Texts, drafts, mistakes, sentiments, predictions, emotion analysis, conversations | MongoDB; Elasticsearch; Kafka |
 | Grammar | Python, FastAPI | Grammar rules, RAG jobs, correction consumer | MongoDB; Elasticsearch; Kafka; language proofread endpoint |
-| Performance | Spring Boot | Performance event APIs | MongoDB (confirm service configuration) |
+| Performance | Spring Boot | Performance event APIs | MongoDB database: performance |
 | PostgreSQL | PostgreSQL 18 | User accounts and roles | Users service |
 | MongoDB | MongoDB 8 | Text-domain records, grammar rules/jobs, performance events | Text, grammar, performance services |
 | Elasticsearch | Elasticsearch 9 | Language catalogue/terms, RAG chunks, translations, conversation/correction search | Language, text, grammar services |
