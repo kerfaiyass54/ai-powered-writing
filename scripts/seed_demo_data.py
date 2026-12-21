@@ -28,6 +28,7 @@ MONGO_DATABASE = os.getenv("MONGODB_DATABASE", "ai_writing")
 MONGO_TEXT_COLLECTION = os.getenv("MONGODB_TEXT_COLLECTION", "texts")
 ELASTICSEARCH_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200")
 CONVERSATIONS_INDEX = os.getenv("ELASTICSEARCH_CONVERSATIONS_INDEX", "text-conversations")
+PERFORMANCE_MONGODB_DATABASE = os.getenv("PERFORMANCE_MONGODB_DATABASE", "performance")
 
 
 def require_password_hash() -> None:
@@ -199,6 +200,24 @@ def seed_mongodb(client: MongoClient, user_records: list[dict[str, Any]]) -> Non
             for index in range(COUNT)
         ],
         "grammar_rules": grammar_records,
+        "emotion_analyses": [
+            {
+                "_id": f"demo-emotion-analysis-{index + 1:03d}",
+                "recordType": "emotion_analysis",
+                "idCreator": user_ids[index],
+                "textId": text_records[index]["_id"],
+                "originalContent": text_records[index]["content"],
+                "correctedContent": text_records[index]["content"],
+                "usedCorrectedContent": False,
+                "modelId": "demo-emotion-model-v1",
+                "predictions": [{"label": "neutral", "score": 0.75}],
+                "allScores": [{"label": "neutral", "score": 0.75}],
+                "agentUsed": False,
+                "agentConclusion": "Synthetic demo analysis; no model inference was run.",
+                "date": NOW - timedelta(minutes=index),
+            }
+            for index in range(COUNT)
+        ],
         "grammar_rag_jobs": [
             {
                 "_id": f"demo-grammar-rag-job-{index + 1:03d}",
@@ -225,15 +244,6 @@ def seed_mongodb(client: MongoClient, user_records: list[dict[str, Any]]) -> Non
             }
             for index in range(COUNT)
         ],
-        "performance_events": [
-            {
-                "_id": f"demo-performance-event-{index + 1:03d}",
-                "operation": f"demo.operation.{index + 1:03d}",
-                "durationMs": 35 + (index * 7),
-                "recordedAt": NOW - timedelta(minutes=index),
-            }
-            for index in range(COUNT)
-        ],
     }
     for collection_name, documents in collections.items():
         collection = database[collection_name]
@@ -245,6 +255,25 @@ def seed_mongodb(client: MongoClient, user_records: list[dict[str, Any]]) -> Non
             ordered=False,
         )
         print(f"MongoDB {collection_name}: {len(documents)} records")
+
+    performance_collection = client[PERFORMANCE_MONGODB_DATABASE]["performance_events"]
+    performance_documents = [
+        {
+            "_id": f"demo-performance-event-{index + 1:03d}",
+            "operation": f"demo.operation.{index + 1:03d}",
+            "durationMs": 35 + (index * 7),
+            "recordedAt": NOW - timedelta(minutes=index),
+        }
+        for index in range(COUNT)
+    ]
+    performance_collection.bulk_write(
+        [
+            ReplaceOne({"_id": document["_id"]}, document, upsert=True)
+            for document in performance_documents
+        ],
+        ordered=False,
+    )
+    print(f"MongoDB {PERFORMANCE_MONGODB_DATABASE}.performance_events: {COUNT} records")
 
 
 def seed_elasticsearch(client: Elasticsearch, user_records: list[dict[str, Any]]) -> None:
