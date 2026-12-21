@@ -367,7 +367,7 @@ def main() -> None:
         mongo.close()
         elasticsearch.close()
 
-    print("Demo seed complete: 50 linked records per seeded entity family.")
+    print("Demo seed complete: 60 linked records per seeded entity family.")
 
 
 if __name__ == "__main__":
