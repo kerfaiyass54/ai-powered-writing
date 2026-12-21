@@ -12,18 +12,27 @@ from __future__ import annotations
 
 import os
 import re
+from urllib.parse import quote_plus
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import psycopg
+from dotenv import load_dotenv
 from elasticsearch import Elasticsearch, helpers
 from pymongo import MongoClient, ReplaceOne
+
+load_dotenv()
 
 NOW = datetime.now(timezone.utc)
 COUNT = 60
 USER_ID_START = 90001
 PASSWORD_HASH = os.getenv("DEMO_PASSWORD_BCRYPT_HASH", "")
-MONGO_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
+MONGO_USERNAME = quote_plus(os.getenv("MONGO_ROOT_USERNAME", "root"))
+MONGO_PASSWORD = quote_plus(os.getenv("MONGO_ROOT_PASSWORD", ""))
+MONGO_URL = os.getenv(
+    "MONGODB_URL",
+    f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@localhost:27017/?authSource=admin",
+)
 MONGO_DATABASE = os.getenv("MONGODB_DATABASE", "ai_writing")
 MONGO_TEXT_COLLECTION = os.getenv("MONGODB_TEXT_COLLECTION", "texts")
 ELASTICSEARCH_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200")
@@ -54,17 +63,13 @@ def users() -> list[dict[str, Any]]:
 
 
 def seed_postgres(records: list[dict[str, Any]]) -> None:
-    connection_string = os.getenv(
-        "POSTGRES_DSN",
-        " ".join(
-            [
-                f"host={os.getenv('PGHOST', 'localhost')}",
-                f"port={os.getenv('PGPORT', '5432')}",
-                f"dbname={os.getenv('POSTGRES_DB', 'users')}",
-                f"user={os.getenv('POSTGRES_USER', 'app')}",
-                f"password={os.getenv('POSTGRES_PASSWORD', '')}",
-            ]
-        ),
+    connection_string = os.getenv("POSTGRES_DSN") or (
+        "postgresql://"
+        f"{quote_plus(os.getenv('POSTGRES_USER', 'app'))}:"
+        f"{quote_plus(os.getenv('POSTGRES_PASSWORD', ''))}@"
+        f"{os.getenv('PGHOST', 'localhost')}:"
+        f"{os.getenv('PGPORT', '5432')}/"
+        f"{os.getenv('POSTGRES_DB', 'users')}"
     )
     with psycopg.connect(connection_string) as connection:
         with connection.cursor() as cursor:
