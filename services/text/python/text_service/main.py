@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     mongo = AsyncMongoClient(settings.mongodb_url)
     elasticsearch = AsyncElasticsearch(settings.elasticsearch_url)
     producer = AIOKafkaProducer(bootstrap_servers=settings.kafka_bootstrap_servers)
-    redis = Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"), decode_responses=True)
+    redis = Redis(host=os.getenv("REDIS_HOST", "localhost"), port=int(os.getenv("REDIS_PORT", "6379")), password=os.getenv("REDIS_PASSWORD") or None, decode_responses=True)
     try:
         await mongo.admin.command("ping")
         if not await elasticsearch.ping():
