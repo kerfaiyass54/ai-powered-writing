@@ -28,9 +28,8 @@ export class WorkspaceNavbar {
           { label: 'Users', route: '/admin/users', icon: 'users' },
           { label: 'Content', route: '/admin/content', icon: 'content' },
           { label: 'Texts', route: '/admin/texts', icon: 'texts' },
-          { label: 'Grammar rules', route: '/admin/grammar-rules', icon: 'rules' },
-          { label: 'Grammar RAG', route: '/admin/grammar-rag', icon: 'rules' },
-        ]
+          { label: 'Grammar rules', route: '/admin/grammar-rules', icon: 'rules' }
+      ]
       : [
           { label: 'Overview', route: '/user', icon: 'overview', exact: true },
           { label: 'Writing studio', route: '/user/editor', icon: 'editor' },
