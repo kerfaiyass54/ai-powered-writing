@@ -89,6 +89,25 @@ flowchart TD
 
 For the component-level view and data ownership details, see [docs/architecture.md](docs/architecture.md).
 
+## 📚 Developer Documentation
+
+The service guides document implementation details, technology stacks, environment variables, local run commands, Docker behavior, APIs, data ownership, testing and operational notes.
+
+| Area | Guide |
+|---|---|
+| API gateway | [services/gateway/README.md](services/gateway/README.md) |
+| Users and identity | [services/users/README.md](services/users/README.md) |
+| Languages Java + Python | [services/languages/README.md](services/languages/README.md) |
+| Text API | [services/text/README.md](services/text/README.md) |
+| Grammar API and correction worker | [services/grammar/README.md](services/grammar/README.md) |
+| Performance and metrics | [services/performance/README.md](services/performance/README.md) |
+| Angular frontend | [ai-writing-ui/README.md](ai-writing-ui/README.md) |
+| Observability | [observability/README.md](observability/README.md) |
+| Demo data scripts | [scripts/README.md](scripts/README.md) |
+| CI workflows | [.github/README.md](.github/README.md) |
+| Documentation index | [docs/README.md](docs/README.md) |
+
+
 ## 🛠️ Technology Stack
 
 | Layer | Technologies |
