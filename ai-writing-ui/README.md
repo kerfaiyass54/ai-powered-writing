@@ -1,59 +1,73 @@
-# AiWritingUi
+# AI Writing UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.5.
+Angular 21 single-page application for the AI-Powered Writing platform. The browser client provides user and administrator workspaces and communicates with backend services through the Spring Cloud API Gateway.
 
-## Development server
+## Technology stack
 
-To start a local development server, run:
+- Angular 21.2, TypeScript 5.9 and Angular Router.
+- RxJS 7.8, Angular Forms and Chart.js 4.5.
+- Angular CLI / `@angular/build`.
+- Vitest 4 and jsdom for unit testing.
+- Prettier 3 for formatting; npm 11.19.0 package manager.
 
-```bash
-ng serve
-```
+## Prerequisites
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js compatible with Angular CLI 21.
+- npm 11.19.0 (the package manager version recorded in `package.json`).
+- Backend services available through the gateway at `http://localhost:8088`.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Install and run
 
 ```bash
-ng generate --help
+npm ci
+npm start
 ```
 
-## Building
+Open http://localhost:4200. Angular CLI serves the app and reloads it when source files change.
 
-To build the project run:
+## Available scripts
+
+| Command                            | Purpose                                                               |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `npm start`                        | Start Angular development server                                      |
+| `npm run build`                    | Production build                                                      |
+| `npm run watch`                    | Development build in watch mode                                       |
+| `npm test`                         | Run unit tests with the configured Angular unit-test builder / Vitest |
+| `npm run format`                   | Format files with Prettier                                            |
+| `npm run format:check`             | Check formatting                                                      |
+| `npx ng generate component <name>` | Generate a component                                                  |
+
+Build output is written under `dist/`. The production build uses output hashing and configured bundle/style budgets; development builds disable optimization and include source maps.
+
+## Configuration and API connectivity
+
+The root Compose stack publishes the gateway at `http://localhost:8088`; browser requests should use the gateway rather than internal Docker DNS names or direct container ports. The backend's default local CORS origin is `http://localhost:4200`.
+
+Search the frontend source for its API base URL and environment configuration before changing deployment URLs. Do not put database credentials, JWT signing secrets or model-provider API keys in frontend code: browser-delivered configuration is public.
+
+## Source layout
+
+- `src/main.ts`: application entry point.
+- `src/`: Angular application source, routes, components and services.
+- `src/styles.css`: global styles.
+- `public/`: static assets copied by the Angular build.
+- `angular.json`: build, serve, test and production configuration.
+- `package.json`: scripts and dependency versions.
+
+## Quality checks
 
 ```bash
-ng build
+npm ci
+npm run format:check
+npm test
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+If the local UI loads but API calls fail, verify that the gateway is healthy, its downstream service URLs are correct, the JWT is valid, and backend CORS permits `http://localhost:4200`.
 
-## Running unit tests
+## Related guides
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- [API Gateway](../services/gateway/README.md)
+- [Root project guide](../README.md)
+- [Documentation index](../docs/README.md)
+- [Architecture](../docs/architecture.md)

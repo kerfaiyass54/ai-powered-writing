@@ -1,8 +1,168 @@
-.user-card{width:100%;min-width:0;padding:1rem;border:1px solid #e2e8f0;border-radius:1.15rem;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 12px 30px #0f172a0b;animation:user-card-in .45s cubic-bezier(.2,.8,.2,1) both}
-.user-summary{display:flex;align-items:center;gap:.8rem;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}.user-summary:focus-visible{outline:3px solid #a5b4fc;outline-offset:4px;border-radius:.7rem}
-.avatar-wrap{position:relative;flex:none}.avatar-wrap img,.avatar-fallback{display:grid;place-items:center;width:3.1rem;height:3.1rem;border-radius:1rem;object-fit:cover}.avatar-fallback{background:linear-gradient(135deg,#6366f1,#a855f7);color:white;font-weight:700;font-size:1.2rem}
-.status{position:absolute;right:-2px;bottom:-2px;width:.8rem;height:.8rem;border:2px solid white;border-radius:50%;background:#94a3b8}.status.online{background:#22c55e;box-shadow:0 0 0 3px #22c55220}.status.away{background:#f59e0b}.status.busy{background:#ef4444}
-.identity{display:grid;gap:.2rem;min-width:0;flex:1}.identity strong,.identity small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.identity small,.bio{color:#64748b;font-size:.83rem}.role-pill{padding:.35rem .6rem;border-radius:2rem;background:#eef2ff;color:#4f46e5;font-size:.72rem}.bio{margin:.85rem 0;animation:fade-slide .35s ease both}
-.user-details{display:grid;gap:.55rem;overflow:auto;overscroll-behavior:contain;margin-top:.85rem}.user-detail{display:flex;justify-content:space-between;gap:1rem;padding:.65rem .1rem;border-top:1px solid #eef2f7;font-size:.85rem;animation:fade-slide .35s ease both}.user-detail:nth-child(2){animation-delay:.05s}.user-detail:nth-child(3){animation-delay:.1s}.user-detail:nth-child(4){animation-delay:.15s}.user-detail span{color:#64748b}.user-detail strong{text-align:right;overflow-wrap:anywhere}.compact{padding:.7rem}.compact .avatar-wrap img,.compact .avatar-fallback{width:2.4rem;height:2.4rem}
-@keyframes user-card-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}@keyframes fade-slide{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@media(max-width:420px){.role-pill{display:none}.user-card{padding:.8rem}}@media(prefers-reduced-motion:reduce){.user-card,.bio,.user-detail{animation:none}}
+.user-card {
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.15rem;
+  background: linear-gradient(145deg, #fff, #f8faff);
+  box-shadow: 0 12px 30px #0f172a0b;
+  animation: user-card-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.user-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.user-summary:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 4px;
+  border-radius: 0.7rem;
+}
+.avatar-wrap {
+  position: relative;
+  flex: none;
+}
+.avatar-wrap img,
+.avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+.avatar-fallback {
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  color: white;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.status.online {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px #22c55220;
+}
+.status.away {
+  background: #f59e0b;
+}
+.status.busy {
+  background: #ef4444;
+}
+.identity {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+.identity strong,
+.identity small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.identity small,
+.bio {
+  color: #64748b;
+  font-size: 0.83rem;
+}
+.role-pill {
+  padding: 0.35rem 0.6rem;
+  border-radius: 2rem;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.72rem;
+}
+.bio {
+  margin: 0.85rem 0;
+  animation: fade-slide 0.35s ease both;
+}
+.user-details {
+  display: grid;
+  gap: 0.55rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 0.85rem;
+}
+.user-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.1rem;
+  border-top: 1px solid #eef2f7;
+  font-size: 0.85rem;
+  animation: fade-slide 0.35s ease both;
+}
+.user-detail:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.user-detail:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.user-detail:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.user-detail span {
+  color: #64748b;
+}
+.user-detail strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.compact {
+  padding: 0.7rem;
+}
+.compact .avatar-wrap img,
+.compact .avatar-fallback {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+@keyframes user-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 420px) {
+  .role-pill {
+    display: none;
+  }
+  .user-card {
+    padding: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .user-card,
+  .bio,
+  .user-detail {
+    animation: none;
+  }
+}

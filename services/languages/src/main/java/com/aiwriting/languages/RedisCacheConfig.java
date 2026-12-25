@@ -14,17 +14,20 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 @Configuration
 @EnableCaching
 public class RedisCacheConfig {
-    @Bean
-    CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        RedisCacheConfiguration defaults = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(10))
-                .disableCachingNullValues()
-                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(new GenericJacksonJsonRedisSerializer()));
-        return RedisCacheManager.builder(connectionFactory)
-                .cacheDefaults(defaults)
-                .withCacheConfiguration("languages", defaults.entryTtl(Duration.ofMinutes(30)))
-                .withCacheConfiguration("language-terms", defaults.entryTtl(Duration.ofMinutes(10)))
-                .transactionAware()
-                .build();
-    }
+  @Bean
+  CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    RedisCacheConfiguration defaults =
+        RedisCacheConfiguration.defaultCacheConfig()
+            .entryTtl(Duration.ofMinutes(10))
+            .disableCachingNullValues()
+            .serializeValuesWith(
+                RedisSerializationContext.SerializationPair.fromSerializer(
+                    new GenericJacksonJsonRedisSerializer()));
+    return RedisCacheManager.builder(connectionFactory)
+        .cacheDefaults(defaults)
+        .withCacheConfiguration("languages", defaults.entryTtl(Duration.ofMinutes(30)))
+        .withCacheConfiguration("language-terms", defaults.entryTtl(Duration.ofMinutes(10)))
+        .transactionAware()
+        .build();
+  }
 }

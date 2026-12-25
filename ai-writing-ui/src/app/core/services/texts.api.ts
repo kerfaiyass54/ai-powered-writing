@@ -44,7 +44,11 @@ export class TextsApi {
   private readonly baseUrl = 'http://localhost:8003/api/v1';
 
   list(page = 1, size = 10): Observable<TextPage> {
-    const params = new HttpParams().set('page', page).set('size', size).set('sortBy', 'date').set('sortOrder', 'desc');
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('sortBy', 'date')
+      .set('sortOrder', 'desc');
     return this.http.get<TextPage>(`${this.baseUrl}/texts`, { params });
   }
   get(id: string): Observable<TextRecord> {

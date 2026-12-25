@@ -32,7 +32,14 @@ export class GrammarRulesApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:8004/api/v1/grammar-rules';
 
-  list(options: { page: number; size: number; q: string; level: string; sortBy: string; sortOrder: string }): Observable<GrammarRulePage> {
+  list(options: {
+    page: number;
+    size: number;
+    q: string;
+    level: string;
+    sortBy: string;
+    sortOrder: string;
+  }): Observable<GrammarRulePage> {
     let params = new HttpParams()
       .set('page', options.page)
       .set('size', options.size)
