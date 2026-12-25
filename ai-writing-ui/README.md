@@ -27,15 +27,15 @@ Open http://localhost:4200. Angular CLI serves the app and reloads it when sourc
 
 ## Available scripts
 
-| Command | Purpose |
-|---|---|
-| `npm start` | Start Angular development server |
-| `npm run build` | Production build |
-| `npm run watch` | Development build in watch mode |
-| `npm test` | Run unit tests with the configured Angular unit-test builder / Vitest |
-| `npm run format` | Format files with Prettier |
-| `npm run format:check` | Check formatting |
-| `npx ng generate component <name>` | Generate a component |
+| Command                            | Purpose                                                               |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `npm start`                        | Start Angular development server                                      |
+| `npm run build`                    | Production build                                                      |
+| `npm run watch`                    | Development build in watch mode                                       |
+| `npm test`                         | Run unit tests with the configured Angular unit-test builder / Vitest |
+| `npm run format`                   | Format files with Prettier                                            |
+| `npm run format:check`             | Check formatting                                                      |
+| `npx ng generate component <name>` | Generate a component                                                  |
 
 Build output is written under `dist/`. The production build uses output hashing and configured bundle/style budgets; development builds disable optimization and include source maps.
 

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CodebuddyPersistentProjectState">
+    <option name="modelChoiceTracked" value="true" />
     <option name="selectedModel" value="codebuddy:CLAUDE_HAIKU_5.5_V10" />
+    <option name="userSelectedModel" value="codebuddy:CLAUDE_HAIKU_5.5_V10" />
   </component>
 </project>
