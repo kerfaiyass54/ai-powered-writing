@@ -23,8 +23,7 @@
   <div class="user-details" [style.max-height]="maxHeight()">
     @for (item of details(); track item.label) {
       <div class="user-detail">
-        <span>{{ item.label }}</span
-        ><strong>{{ item.value }}</strong>
+        <span>{{ item.label }}</span><strong>{{ item.value }}</strong>
       </div>
     }
   </div>
