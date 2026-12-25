@@ -44,6 +44,42 @@ services:
       timeout: 5s
       retries: 20
     networks: [backend]
+  users-service:
+    build:
+      context: ./services/users
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/users
+      DATABASE_USERNAME: ${POSTGRES_USER:-app}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 bytes in .env}
+      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-900}
+      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [backend]
+  api-gateway:
+    build:
+      context: ./services/gateway
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 bytes in .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+      USERS_SERVICE_URL: http://users-service:8080
+      LANGUAGES_SERVICE_URL: http://languages-java:8081
+      PERFORMANCE_SERVICE_URL: http://performance-service:8082
+      TEXT_SERVICE_URL: http://text-service:8003
+      GRAMMAR_SERVICE_URL: http://grammar-service:8004
+    ports: ["127.0.0.1:8088:8088"]
+    depends_on:
+      redis: {condition: service_started}
+      users-service: {condition: service_started}
+    networks: [backend]
   text-service:
     build:
       context: ./services/text/python
@@ -55,6 +91,11 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_CORRECTION_REQUEST_TOPIC: text.correction.request
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      EMOTION_DATA_DIR: /data/emotion
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      EMOTION_AGENT_MODEL: ${EMOTION_AGENT_MODEL:-gpt-4o-mini}
+      EMOTION_AGENT_BASE_URL: ${EMOTION_AGENT_BASE_URL:-https://api.openai.com/v1}
+    volumes: [emotion_data:/data/emotion]
     ports: ["127.0.0.1:8003:8003"]
     depends_on:
       mongodb: {condition: service_healthy}
@@ -74,12 +115,53 @@ services:
       KAFKA_CORRECTION_REQUEST_TOPIC: text.correction.request
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GRAMMAR_CORRECTION_MODEL: ${GRAMMAR_CORRECTION_MODEL:-gpt-4o-mini}
+      LANGUAGE_PROOFREAD_URL: http://languages-python:8000/proofread
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
     ports: ["127.0.0.1:8004:8004"]
     depends_on:
       mongodb: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
       kafka: {condition: service_started}
+      languages-python: {condition: service_started}
+    networks: [backend]
+  languages-java:
+    build:
+      context: ./services/languages
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_URIS: http://elasticsearch:9200
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    networks: [backend]
+  languages-python:
+    build:
+      context: ./services/languages/python
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      LANGUAGE_API_URL: http://languages-java:8081/api
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LANGUAGE_AGENT_MODEL: ${LANGUAGE_AGENT_MODEL:-gpt-4o-mini}
+      LANGUAGE_AGENT_BASE_URL: ${LANGUAGE_AGENT_BASE_URL:-https://api.openai.com/v1}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+      languages-java: {condition: service_started}
+    networks: [backend]
+  performance-service:
+    build:
+      context: ./services/performance
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/performance?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      mongodb: {condition: service_healthy}
+      redis: {condition: service_started}
     networks: [backend]
   logstash:
     image: docker.elastic.co/logstash/logstash:9.2.3
@@ -101,7 +183,7 @@ services:
   redis:
     image: redis:8.4-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lfu"]
     ports: ["127.0.0.1:6379:6379"]
     volumes: [redis_data:/data]
     networks: [backend]
@@ -157,3 +239,4 @@ volumes:
   kafka_data:
   prometheus_data:
   grafana_data:
+  emotion_data:
