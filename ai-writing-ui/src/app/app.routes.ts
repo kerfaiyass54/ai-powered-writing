@@ -8,21 +8,27 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        loadComponent: () => import('./pages/user-features/user-home/user-home').then((m) => m.UserHome),
+        loadComponent: () =>
+          import('./pages/user-features/user-home/user-home').then((m) => m.UserHome),
       },
       {
         path: 'translate',
         loadComponent: () =>
-          import('./pages/user-features/user-translate/user-translate').then((m) => m.UserTranslate),
+          import('./pages/user-features/user-translate/user-translate').then(
+            (m) => m.UserTranslate,
+          ),
       },
       {
         path: 'word-lookup',
         loadComponent: () =>
-          import('./pages/user-features/user-word-lookup/user-word-lookup').then((m) => m.UserWordLookup),
+          import('./pages/user-features/user-word-lookup/user-word-lookup').then(
+            (m) => m.UserWordLookup,
+          ),
       },
       {
         path: 'editor',
-        loadComponent: () => import('./pages/user-features/user-editor/user-editor').then((m) => m.UserEditor),
+        loadComponent: () =>
+          import('./pages/user-features/user-editor/user-editor').then((m) => m.UserEditor),
       },
       {
         path: 'translations',
@@ -34,7 +40,9 @@ export const routes: Routes = [
       {
         path: 'history',
         loadComponent: () =>
-          import('./pages/user-features/user-history/user-history').then((m) => m.UserHistory),
+          import('./pages/user-features/user-history/user-history').then(
+            (m) => m.UserHistory,
+          ),
       },
     ],
   },
