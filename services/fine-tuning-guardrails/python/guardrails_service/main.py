@@ -19,7 +19,10 @@ async def lifespan(app: FastAPI):
     await db.guardrail_events.create_index("created_at", expireAfterSeconds=60 * 60 * 24 * 30)
     await db.guardrail_feedback.create_index("request_id", unique=True)
 
-    producer = AIOKafkaProducer(bootstrap_servers=settings.kafka_bootstrap_servers)
+    producer = AIOKafkaProducer(
+        bootstrap_servers=settings.kafka_bootstrap_servers,
+        value_serializer=lambda value: json.dumps(value, default=str).encode(),
+    )
     await producer.start()
     app.state.db = db
     app.state.kafka_producer = producer
