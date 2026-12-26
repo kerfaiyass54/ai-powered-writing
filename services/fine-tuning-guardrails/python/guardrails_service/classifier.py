@@ -5,25 +5,15 @@ from typing import Any
 
 from .models import Category
 
-# Conservative baseline detectors. These are one layer, not a claim of perfect
-# semantic understanding; production deployments should add a reviewed ML classifier.
+# Deterministic privacy checks. Semantic categories are configured by administrators.
 BUILTIN_PATTERNS: dict[Category, list[tuple[str, str, int]]] = {
     Category.PRIVATE_DATA: [
-        ("email", r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", 4),
-        ("iban", r"\\b[A-Z]{2}\\d{2}[A-Z0-9]{11,30}\\b", 5),
-        ("payment_card", r"\\b(?:\\d[ -]*?){13,19}\\b", 5),
-        ("password_assignment", r"(?i)\\b(password|passwd|secret|api[_ -]?key)\\s*[:=]\\s*\\S+", 5),
-        ("phone", r"(?<!\\w)(?:\\+?\\d[ .()-]?){8,15}(?!\\w)", 3),
+        ("email", r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", 4),
+        ("iban", r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b", 5),
+        ("payment_card", r"\b(?:\d[ -]*?){13,19}\b", 5),
+        ("password_assignment", r"(?i)\b(password|passwd|secret|api[_ -]?key)\s*[:=]\s*\S+", 5),
+        ("phone", r"(?<!\w)(?:\+?\d[ .()-]?){8,15}(?!\w)", 3),
     ],
-    Category.PROFANITY: [
-        ("admin_profanity_rule", r"(?!)", 2),
-    ],
-    Category.NUDITY: [],
-    Category.SEXUAL_CONTENT: [],
-    Category.VIOLENCE: [],
-    Category.HATE: [],
-    Category.SELF_HARM: [],
-    Category.SPAM: [],
 }
 
 @dataclass
@@ -35,11 +25,11 @@ class Finding:
 
 def redact(text: str) -> str:
     patterns = [
-        r"\\b[A-Z]{2}\\d{2}[A-Z0-9]{11,30}\\b",
-        r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b",
-        r"(?i)\\b(password|passwd|secret|api[_ -]?key)\\s*[:=]\\s*\\S+",
-        r"(?<!\\w)(?:\\+?\\d[ .()-]?){8,15}(?!\\w)",
-        r"\\b(?:\\d[ -]*?){13,19}\\b",
+        r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b",
+        r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
+        r"(?i)\b(password|passwd|secret|api[_ -]?key)\s*[:=]\s*\S+",
+        r"(?<!\w)(?:\+?\d[ .()-]?){8,15}(?!\w)",
+        r"\b(?:\d[ -]*?){13,19}\b",
     ]
     for pattern in patterns:
         text = re.sub(pattern, "[REDACTED]", text, flags=re.IGNORECASE)
@@ -64,12 +54,9 @@ class ModerationEngine:
             except (KeyError, re.error, TypeError):
                 continue
 
-        # Deduplicate while preserving distinct rule matches.
         unique = {(f.category, f.rule): f for f in findings}
         findings = list(unique.values())
-        blocked = any(
-            f.severity >= 3 for f in findings
-        )
+        blocked = any(f.severity >= 3 for f in findings)
         needs_review = bool(findings) and not blocked
         return {
             "allowed": not blocked and not needs_review,
