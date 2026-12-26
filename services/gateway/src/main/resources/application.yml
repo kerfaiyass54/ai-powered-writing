@@ -25,6 +25,7 @@ gateway:
     text: ${TEXT_SERVICE_URL:http://text-service:8003}
     grammar: ${GRAMMAR_SERVICE_URL:http://grammar-service:8004}
     keyboard: ${KEYBOARD_SERVICE_URL:http://keyboard-service:8005}
+    guardrails: ${GUARDRAILS_SERVICE_URL:http://guardrails-service:8005}
   idempotency:
     ttl: ${IDEMPOTENCY_TTL:24h}
 management:
