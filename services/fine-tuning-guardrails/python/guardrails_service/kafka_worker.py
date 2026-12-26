@@ -46,7 +46,7 @@ async def run_worker(db, stop: asyncio.Event) -> None:
                             "categories": result["categories"],
                             "findings": result["findings"],
                             "content_sha256": result["content_sha256"],
-                            "created_at": datetime.now(timezone.utc).isoformat(),
+                            "created_at": datetime.now(timezone.utc),
                         }
                         # Store metadata and redacted content only. Never persist raw prompts.
                         await db.guardrail_events.update_one(
