@@ -5,7 +5,6 @@ from typing import Any
 
 from .models import Category
 
-# Deterministic privacy checks. Semantic categories are configured by administrators.
 BUILTIN_PATTERNS: dict[Category, list[tuple[str, str, int]]] = {
     Category.PRIVATE_DATA: [
         ("email", r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", 4),
@@ -22,6 +21,7 @@ class Finding:
     rule: str
     severity: int
     source: str
+    action: str
 
 def redact(text: str) -> str:
     patterns = [
@@ -41,23 +41,27 @@ class ModerationEngine:
         for category, entries in BUILTIN_PATTERNS.items():
             for name, pattern, severity in entries:
                 if re.search(pattern, text, re.IGNORECASE):
-                    findings.append(Finding(category.value, name, severity, "builtin"))
+                    findings.append(Finding(category.value, name, severity, "builtin",
+                                            "block" if severity >= 4 else "review"))
         for policy in policies:
             if not policy.get("enabled", True):
                 continue
             try:
                 if re.search(policy["pattern"], text, re.IGNORECASE):
+                    action = policy.get("action", "block")
+                    if action == "allow":
+                        continue
                     findings.append(Finding(
                         policy["category"], policy["name"],
-                        int(policy.get("severity", 3)), "admin_policy"
+                        int(policy.get("severity", 3)), "admin_policy", action
                     ))
-            except (KeyError, re.error, TypeError):
+            except (KeyError, re.error, TypeError, ValueError):
                 continue
 
         unique = {(f.category, f.rule): f for f in findings}
         findings = list(unique.values())
-        blocked = any(f.severity >= 3 for f in findings)
-        needs_review = bool(findings) and not blocked
+        blocked = any(f.action == "block" for f in findings)
+        needs_review = any(f.action == "review" for f in findings) and not blocked
         return {
             "allowed": not blocked and not needs_review,
             "decision": "block" if blocked else ("review" if needs_review else "allow"),
