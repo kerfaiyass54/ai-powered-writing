@@ -1,11 +1,9 @@
 import hmac
-import json
-import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
 
 from aiokafka import AIOKafkaProducer
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pymongo import ReturnDocument
 
 from .config import settings
