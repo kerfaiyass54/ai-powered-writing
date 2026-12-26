@@ -33,6 +33,7 @@ public class ServiceProxyController {
   private final String text;
   private final String grammar;
   private final String keyboard;
+  private final String guardrails;
 
   public ServiceProxyController(
       WebClient.Builder builder,
@@ -41,7 +42,7 @@ public class ServiceProxyController {
       @Value("${gateway.routes.performance}") String performance,
       @Value("${gateway.routes.text}") String text,
       @Value("${gateway.routes.grammar}") String grammar,
-      @Value("${gateway.routes.keyboard}") String keyboard) {
+      @Value("${gateway.routes.keyboard}") String keyboard,\n      @Value("${gateway.routes.guardrails}") String guardrails) {
     this.client = builder.build();
     this.users = users;
     this.languages = languages;
@@ -49,6 +50,7 @@ public class ServiceProxyController {
     this.text = text;
     this.grammar = grammar;
     this.keyboard = keyboard;
+    this.guardrails = guardrails;
   }
 
   @RequestMapping("/api/{service}/**")
@@ -64,6 +66,7 @@ public class ServiceProxyController {
           case "text" -> text;
           case "grammar" -> grammar;
           case "keyboard" -> keyboard;
+          case "guardrails" -> guardrails;
           default -> null;
         };
     if (base == null) return Mono.just(ResponseEntity.notFound().build());
