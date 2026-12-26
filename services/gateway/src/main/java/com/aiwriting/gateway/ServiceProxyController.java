@@ -42,7 +42,8 @@ public class ServiceProxyController {
       @Value("${gateway.routes.performance}") String performance,
       @Value("${gateway.routes.text}") String text,
       @Value("${gateway.routes.grammar}") String grammar,
-      @Value("${gateway.routes.keyboard}") String keyboard,\n      @Value("${gateway.routes.guardrails}") String guardrails) {
+      @Value("${gateway.routes.keyboard}") String keyboard,
+      @Value("${gateway.routes.guardrails}") String guardrails) {
     this.client = builder.build();
     this.users = users;
     this.languages = languages;
