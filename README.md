@@ -107,7 +107,8 @@ The service guides document implementation details, technology stacks, environme
 | Languages Java + Python | [services/languages/README.md](services/languages/README.md) |
 | Text API | [services/text/README.md](services/text/README.md) |
 | Grammar API and correction worker | [services/grammar/README.md](services/grammar/README.md) |
-| Performance and metrics | [services/performance/README.md](services/performance/README.md) |\n| Guardrails and moderation | [services/fine-tuning-guardrails/python/README.md](services/fine-tuning-guardrails/python/README.md) |
+| Performance and metrics | [services/performance/README.md](services/performance/README.md) |
+| Guardrails and moderation | [services/fine-tuning-guardrails/python/README.md](services/fine-tuning-guardrails/python/README.md) |
 | Angular frontend | [ai-writing-ui/README.md](ai-writing-ui/README.md) |
 | Observability | [observability/README.md](observability/README.md) |
 | Demo data scripts | [scripts/README.md](scripts/README.md) |
@@ -289,7 +290,8 @@ With the default Compose port mappings:
 | Language Python API | http://localhost:8000 |
 | Text Service | http://localhost:8003 |
 | Grammar Service | http://localhost:8004 |
-| Performance Service | http://localhost:8082 |\n| Guardrails Service | http://localhost:8005 |
+| Performance Service | http://localhost:8082 |
+| Guardrails Service | http://localhost:8005 |
 | Elasticsearch | http://localhost:9200 |
 | Kibana | http://localhost:5601 |
 | PostgreSQL | localhost:5432 |
