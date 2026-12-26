@@ -37,7 +37,9 @@ async def lifespan(app: FastAPI):
         await mongo.close()
 
 app = FastAPI(title="Guardrails Service", version="1.0.0", lifespan=lifespan)
-app.include_router(router, prefix="/api/v1/guardrails", tags=["guardrails"])\napp.include_router(router, prefix="/api/guardrails", include_in_schema=False)
+app.include_router(router, prefix="/api/v1/guardrails", tags=["guardrails"])
+# The second prefix matches the gateway's /api/{service}/** proxy convention.
+app.include_router(router, prefix="/api/guardrails", include_in_schema=False)
 
 @app.get("/health")
 async def health():
