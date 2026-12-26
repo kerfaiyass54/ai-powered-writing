@@ -79,6 +79,7 @@ services:
       PERFORMANCE_SERVICE_URL: http://performance-service:8082
       TEXT_SERVICE_URL: http://text-service:8003
       GRAMMAR_SERVICE_URL: http://grammar-service:8004
+      GUARDRAILS_SERVICE_URL: http://guardrails-service:8005
     ports: ["127.0.0.1:8088:8088"]
     depends_on:
       redis: {condition: service_started}
@@ -133,6 +134,23 @@ services:
       kafka: {condition: service_started}
       redis: {condition: service_started}
       languages-python: {condition: service_started}
+    networks: [backend]
+  guardrails-service:
+    build:
+      context: ./services/fine-tuning-guardrails/python
+    restart: unless-stopped
+    environment:
+      MONGODB_URL: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/?authSource=admin
+      MONGODB_DATABASE: ai_writing
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_REQUEST_TOPIC: guardrails.moderation.request
+      KAFKA_DECISION_TOPIC: guardrails.moderation.decision
+      GUARDRAILS_ADMIN_TOKEN: ${GUARDRAILS_ADMIN_TOKEN:?Set GUARDRAILS_ADMIN_TOKEN in .env}
+      GUARDRAILS_STORE_REDACTED_SAMPLES: ${GUARDRAILS_STORE_REDACTED_SAMPLES:-true}
+    ports: ["127.0.0.1:8005:8005"]
+    depends_on:
+      mongodb: {condition: service_healthy}
+      kafka: {condition: service_started}
     networks: [backend]
   languages-java:
     build:

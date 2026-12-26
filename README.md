@@ -40,6 +40,13 @@ The repository also includes the local data and observability infrastructure nee
 - Gateway-level JWT validation and routing.
 - Redis-backed gateway idempotency support.
 
+### Content Safety & Guardrails
+- Administrator-managed moderation policies with CRUD operations and category, severity, enablement and action controls.
+- Kafka-backed moderation requests and decisions, correlated by request ID.
+- Python checks for common private-data formats and evaluates administrator-defined policies.
+- Privacy-minimized audit events, redacted samples and administrator feedback for model evaluation.
+- Separate ALLOW, BLOCK and REVIEW outcomes; the chat orchestrator must generate an answer only after an ALLOW decision.
+
 ### Observability
 - Prometheus metrics collection.
 - Grafana dashboards and monitoring.
@@ -101,6 +108,7 @@ The service guides document implementation details, technology stacks, environme
 | Text API | [services/text/README.md](services/text/README.md) |
 | Grammar API and correction worker | [services/grammar/README.md](services/grammar/README.md) |
 | Performance and metrics | [services/performance/README.md](services/performance/README.md) |
+| Guardrails and moderation | [services/fine-tuning-guardrails/python/README.md](services/fine-tuning-guardrails/python/README.md) |
 | Angular frontend | [ai-writing-ui/README.md](ai-writing-ui/README.md) |
 | Observability | [observability/README.md](observability/README.md) |
 | Demo data scripts | [scripts/README.md](scripts/README.md) |
@@ -283,6 +291,7 @@ With the default Compose port mappings:
 | Text Service | http://localhost:8003 |
 | Grammar Service | http://localhost:8004 |
 | Performance Service | http://localhost:8082 |
+| Guardrails Service | http://localhost:8005 |
 | Elasticsearch | http://localhost:9200 |
 | Kibana | http://localhost:5601 |
 | PostgreSQL | localhost:5432 |
