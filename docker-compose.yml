@@ -79,6 +79,7 @@ services:
       PERFORMANCE_SERVICE_URL: http://performance-service:8082
       TEXT_SERVICE_URL: http://text-service:8003
       GRAMMAR_SERVICE_URL: http://grammar-service:8004
+      GUARDRAILS_SERVICE_URL: http://guardrails-service:8005
     ports: ["127.0.0.1:8088:8088"]
     depends_on:
       redis: {condition: service_started}
